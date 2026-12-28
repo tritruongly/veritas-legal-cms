@@ -56,7 +56,7 @@ export WP_CLI_CACHE_DIR=/tmp/wp-cli-$APP
 run_wp() { runuser -u $APP -- env HOME=/tmp WP_CLI_CACHE_DIR=$WP_CLI_CACHE_DIR wp --path="$ROOT" "$@"; }
 
 echo "== WordPress"
-[ -f "$ROOT/wp-includes/version.php" ] || run_wp core download --locale=vi
+[ -f "$ROOT/wp-includes/version.php" ] || run_wp core download
 if [ ! -f "$ROOT/wp-config.php" ]; then
   DBPASS=$(openssl rand -hex 24)
   mysql <<EOF
@@ -83,6 +83,8 @@ if ! run_wp core is-installed 2>/dev/null; then
   run_wp option update blog_public 0   # Ẩn khỏi Google cho tới khi có nội dung thật
   run_wp rewrite structure "/%postname%/"
 fi
+run_wp language core is-installed vi || run_wp language core install vi
+run_wp site switch-language vi 2>/dev/null || true   # Báo lỗi vô hại nếu đang dùng tiếng Việt
 run_wp theme activate veritas-legal
 run_wp eval-file "$SRC/deploy/site-setup.php" --user=veritas_admin
 
