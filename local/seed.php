@@ -93,11 +93,14 @@ foreach ( $posts as $i => $p ) {
 	update_post_meta( $id, '_vl_views', ( $i * 7 ) % 12 );
 }
 
+set_theme_mod( 'vl_hotline', '1900 0000' );
+set_theme_mod( 'vl_email', 'contact@example.test' );
+set_theme_mod( 'vl_address', 'Địa chỉ mẫu, TP. Hồ Chí Minh' );
+set_theme_mod( 'vl_hours', 'T2 – T6: 8:00 – 17:30' );
+
 $pages = array();
 foreach ( array( 've-chung-toi' => 'Về chúng tôi', 'linh-vuc' => 'Lĩnh vực hành nghề', 'luat-su' => 'Luật sư', 'lien-he' => 'Liên hệ' ) as $slug => $title ) {
-	$body           = 'lien-he' === $slug
-		? vl_seed_p( '<strong>Hotline:</strong> ' . vl_opt( 'hotline' ) ) . vl_seed_p( '<strong>Email:</strong> ' . vl_opt( 'email' ) ) . vl_seed_p( '<strong>Địa chỉ:</strong> ' . vl_opt( 'address' ) )
-		: vl_seed_p( 'Nội dung đang được cập nhật.' );
+	$body           = 'lien-he' === $slug ? '' : vl_seed_p( 'Nội dung đang được cập nhật.' );
 	$pages[ $slug ] = wp_insert_post( array( 'post_type' => 'page', 'post_name' => $slug, 'post_title' => $title, 'post_content' => $body, 'post_status' => 'publish' ) );
 }
 

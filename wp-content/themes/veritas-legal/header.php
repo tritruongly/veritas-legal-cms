@@ -8,11 +8,14 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<?php $contact = array_filter( array( vl_opt( 'hotline' ) ? 'Hotline: ' . vl_opt( 'hotline' ) : '', vl_opt( 'email' ) ) ); ?>
+<?php if ( $contact ) : ?>
 <div class="topbar">
 	<div class="container topbar__inner">
-		<span>Hotline: <?php echo esc_html( vl_opt( 'hotline' ) ); ?> &nbsp;·&nbsp; <?php echo esc_html( vl_opt( 'email' ) ); ?></span>
+		<span><?php echo esc_html( implode( ' · ', $contact ) ); ?></span>
 	</div>
 </div>
+<?php endif; ?>
 
 <header class="header">
 	<div class="container header__inner">

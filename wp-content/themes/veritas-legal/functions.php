@@ -41,10 +41,10 @@ add_action( 'wp_enqueue_scripts', function () {
 
 function vl_fields() {
 	return array(
-		'hotline'   => array( 'Hotline', '1900 6868' ),
-		'email'     => array( 'Email', 'contact@veritaslegal.vn' ),
-		'address'   => array( 'Địa chỉ', 'Tầng 18, Tòa nhà Veritas, 68 Lê Duẩn, Quận 1, TP. Hồ Chí Minh' ),
-		'hours'     => array( 'Giờ làm việc', 'T2 – T6: 8:00 – 17:30' ),
+		'hotline'   => array( 'Hotline', '' ),
+		'email'     => array( 'Email', '' ),
+		'address'   => array( 'Địa chỉ', '' ),
+		'hours'     => array( 'Giờ làm việc', '' ),
 		'cta_url'   => array( 'Link nút Đặt lịch / Liên hệ', '/lien-he/' ),
 		'news_lead' => array( 'Mô tả trang Tin tức', 'Cập nhật văn bản pháp luật, phân tích chuyên sâu và hoạt động của Veritas Legal.' ),
 	);

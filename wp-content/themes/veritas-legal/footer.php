@@ -14,7 +14,7 @@
 		<div class="footer__brand">
 			<div class="footer__name"><?php bloginfo( 'name' ); ?></div>
 			<p class="footer__tagline"><?php bloginfo( 'description' ); ?></p>
-			<p><?php echo esc_html( vl_opt( 'address' ) ); ?></p>
+			<?php if ( vl_opt( 'address' ) ) : ?><p><?php echo esc_html( vl_opt( 'address' ) ); ?></p><?php endif; ?>
 		</div>
 		<div>
 			<h5>Lĩnh vực</h5>
@@ -27,9 +27,10 @@
 		<div>
 			<h5>Liên hệ</h5>
 			<ul>
-				<li><a href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', vl_opt( 'hotline' ) ) ); ?>"><?php echo esc_html( vl_opt( 'hotline' ) ); ?></a></li>
-				<li><a href="mailto:<?php echo esc_attr( vl_opt( 'email' ) ); ?>"><?php echo esc_html( vl_opt( 'email' ) ); ?></a></li>
-				<li><?php echo esc_html( vl_opt( 'hours' ) ); ?></li>
+				<?php if ( vl_opt( 'hotline' ) ) : ?><li><a href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', vl_opt( 'hotline' ) ) ); ?>"><?php echo esc_html( vl_opt( 'hotline' ) ); ?></a></li><?php endif; ?>
+				<?php if ( vl_opt( 'email' ) ) : ?><li><a href="mailto:<?php echo esc_attr( vl_opt( 'email' ) ); ?>"><?php echo esc_html( vl_opt( 'email' ) ); ?></a></li><?php endif; ?>
+				<?php if ( vl_opt( 'hours' ) ) : ?><li><?php echo esc_html( vl_opt( 'hours' ) ); ?></li><?php endif; ?>
+				<li><a href="<?php echo esc_url( vl_cta_url() ); ?>">Trang liên hệ</a></li>
 			</ul>
 		</div>
 	</div>
