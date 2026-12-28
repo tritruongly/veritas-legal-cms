@@ -72,6 +72,7 @@ fi
 
 # Theme trỏ thẳng vào bản clone (root sở hữu), cập nhật bằng cách chạy lại script này
 ln -sfn "$SRC/wp-content/themes/veritas-legal" "$ROOT/wp-content/themes/veritas-legal"
+ln -sfn "$SRC/wp-content/plugins/veritas-ho-so" "$ROOT/wp-content/plugins/veritas-ho-so"
 
 if ! run_wp core is-installed 2>/dev/null; then
   [ -s "$CREDS" ] || (umask 077; printf 'URL: https://%s/wp-admin\nUser: veritas_admin\nPassword: %s\n' "$DOMAIN" "$(openssl rand -base64 18)" > "$CREDS")
@@ -88,6 +89,7 @@ run_wp site switch-language vi 2>/dev/null || true   # Báo lỗi vô hại nế
 run_wp theme activate veritas-legal
 run_wp eval-file "$SRC/deploy/site-setup.php" --user=veritas_admin
 run_wp eval-file "$SRC/deploy/content.php" --user=veritas_admin
+run_wp plugin is-active veritas-ho-so || run_wp plugin activate veritas-ho-so
 
 echo "== Nginx"
 cp "$SRC/deploy/nginx.conf" "$SITE"
