@@ -5,7 +5,7 @@
 		<div class="divider"><span>✦</span></div>
 		<p class="page-head__lead">Trang có thể đã được chuyển hoặc gỡ bỏ. Hãy tìm bài viết hoặc quay lại trang tin tức.</p>
 		<?php get_search_form(); ?>
-		<p><a class="link-gold" href="<?php echo esc_url( home_url( '/' ) ); ?>">Về trang tin tức →</a></p>
+		<p><a class="link-gold" href="<?php echo esc_url( vl_news_url() ); ?>">Về trang tin tức →</a></p>
 	</div>
 </section>
 <?php get_footer(); ?>

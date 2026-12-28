@@ -18,7 +18,7 @@ if ( is_search() ) {
 <section class="page-head">
 	<div class="container">
 		<?php if ( ! is_home() ) : ?>
-			<p class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Tin tức</a> <span>/</span> <?php echo is_search() ? 'Tìm kiếm' : esc_html( $heading ); ?></p>
+			<p class="breadcrumb"><a href="<?php echo esc_url( vl_news_url() ); ?>">Tin tức</a> <span>/</span> <?php echo is_search() ? 'Tìm kiếm' : esc_html( $heading ); ?></p>
 		<?php endif; ?>
 		<h1><?php echo esc_html( $heading ); ?></h1>
 		<div class="divider"><span>✦</span></div>
@@ -29,7 +29,7 @@ if ( is_search() ) {
 <div class="container">
 	<div class="filters">
 		<nav class="chips" aria-label="Chuyên mục">
-			<a class="chip <?php echo is_home() ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/' ) ); ?>">Tất cả</a>
+			<a class="chip <?php echo is_home() ? 'is-active' : ''; ?>" href="<?php echo esc_url( vl_news_url() ); ?>">Tất cả</a>
 			<?php foreach ( get_categories( array( 'orderby' => 'term_id' ) ) as $cat ) : ?>
 				<a class="chip <?php echo is_category( $cat->term_id ) ? 'is-active' : ''; ?>" href="<?php echo esc_url( get_category_link( $cat ) ); ?>"><?php echo esc_html( $cat->name ); ?></a>
 			<?php endforeach; ?>

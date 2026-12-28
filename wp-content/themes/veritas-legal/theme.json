@@ -9,7 +9,7 @@
         { "slug": "ivory", "name": "Ngà", "color": "#fdf9ee" },
         { "slug": "gold", "name": "Vàng", "color": "#b8892f" },
         { "slug": "gold-dark", "name": "Vàng đậm", "color": "#8a6420" },
-        { "slug": "ink", "name": "Nâu đen", "color": "#1f1a14" }
+        { "slug": "ink", "name": "Xanh navy", "color": "#0c2039" }
       ]
     }
   }

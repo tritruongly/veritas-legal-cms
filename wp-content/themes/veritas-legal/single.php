@@ -16,7 +16,7 @@ $next       = get_next_post();
 ?>
 <section class="article-head">
 	<div class="container container--narrow">
-		<p class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Tin tức</a><?php if ( $cats ) : ?> <span>/</span> <a href="<?php echo esc_url( get_category_link( $cats[0] ) ); ?>"><?php echo esc_html( $cats[0]->name ); ?></a><?php endif; ?></p>
+		<p class="breadcrumb"><a href="<?php echo esc_url( vl_news_url() ); ?>">Tin tức</a><?php if ( $cats ) : ?> <span>/</span> <a href="<?php echo esc_url( get_category_link( $cats[0] ) ); ?>"><?php echo esc_html( $cats[0]->name ); ?></a><?php endif; ?></p>
 		<h1><?php the_title(); ?></h1>
 		<?php if ( has_excerpt() ) : ?><p class="article-head__sapo"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
 		<div class="byline">

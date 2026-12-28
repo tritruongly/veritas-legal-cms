@@ -8,7 +8,7 @@
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<?php $contact = array_filter( array( vl_opt( 'hotline' ) ? 'Hotline: ' . vl_opt( 'hotline' ) : '', vl_opt( 'email' ) ) ); ?>
+<?php $contact = array_filter( array( vl_opt( 'hotline' ) ? 'Hotline: ' . implode( ' – ', array_filter( array( vl_opt( 'hotline' ), vl_opt( 'hotline2' ) ) ) ) : '', vl_opt( 'email' ) ) ); ?>
 <?php if ( $contact ) : ?>
 <div class="topbar">
 	<div class="container topbar__inner">
@@ -21,7 +21,7 @@
 	<div class="container header__inner">
 		<button class="header__menu" aria-label="Mở menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="header__logo">
-			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/logo.png' ); ?>" width="809" height="537" alt="<?php bloginfo( 'name' ); ?>" />
+			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/logo-navy.png' ); ?>" width="385" height="109" alt="<?php bloginfo( 'name' ); ?>" />
 		</a>
 		<a href="<?php echo esc_url( vl_cta_url() ); ?>" class="btn btn--outline header__cta">Đặt lịch tư vấn</a>
 	</div>

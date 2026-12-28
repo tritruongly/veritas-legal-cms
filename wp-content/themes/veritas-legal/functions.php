@@ -34,6 +34,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'vl-fonts', VL_FONTS, array(), null );
 	wp_enqueue_style( 'vl-main', "$uri/assets/css/main.css", array(), filemtime( "$dir/assets/css/main.css" ) );
 	wp_enqueue_style( 'vl-wp', "$uri/assets/css/wp.css", array( 'vl-main' ), filemtime( "$dir/assets/css/wp.css" ) );
+	wp_enqueue_style( 'vl-site', "$uri/assets/css/site.css", array( 'vl-wp' ), filemtime( "$dir/assets/css/site.css" ) );
 	wp_enqueue_script( 'vl-main', "$uri/assets/js/main.js", array(), filemtime( "$dir/assets/js/main.js" ), true );
 } );
 
@@ -42,8 +43,11 @@ add_action( 'wp_enqueue_scripts', function () {
 function vl_fields() {
 	return array(
 		'hotline'   => array( 'Hotline', '' ),
+		'hotline2'  => array( 'Hotline 2', '' ),
+		'zalo'      => array( 'Số Zalo', '' ),
 		'email'     => array( 'Email', '' ),
-		'address'   => array( 'Địa chỉ', '' ),
+		'address'   => array( 'Địa chỉ trụ sở', '' ),
+		'mail_addr' => array( 'Địa chỉ gửi thư', '' ),
 		'hours'     => array( 'Giờ làm việc', '' ),
 		'cta_url'   => array( 'Link nút Đặt lịch / Liên hệ', '/lien-he/' ),
 		'news_lead' => array( 'Mô tả trang Tin tức', 'Cập nhật văn bản pháp luật, phân tích chuyên sâu và hoạt động của Veritas Legal.' ),
@@ -52,6 +56,21 @@ function vl_fields() {
 
 function vl_opt( $key ) {
 	return get_theme_mod( "vl_$key", vl_fields()[ $key ][1] );
+}
+
+function vl_tel( $number ) {
+	return 'tel:' . preg_replace( '/[^\d+]/', '', $number );
+}
+
+function vl_zalo_url() {
+	$number = preg_replace( '/\D/', '', vl_opt( 'zalo' ) );
+	return $number ? 'https://zalo.me/' . $number : '';
+}
+
+/** Trang danh sách tin tức (Cài đặt > Đọc > Trang bài viết). */
+function vl_news_url() {
+	$page = (int) get_option( 'page_for_posts' );
+	return $page ? get_permalink( $page ) : home_url( '/' );
 }
 
 function vl_cta_url() {
@@ -106,7 +125,7 @@ function vl_initials( $name ) {
 }
 
 add_filter( 'nav_menu_link_attributes', function ( $atts, $item ) {
-	$is_news = untrailingslashit( $item->url ) === untrailingslashit( home_url() );
+	$is_news = untrailingslashit( $item->url ) === untrailingslashit( vl_news_url() );
 	if ( $item->current || ( $is_news && ( is_single() || is_archive() || is_search() ) ) ) {
 		$atts['class'] = 'is-active';
 	}
@@ -153,6 +172,7 @@ add_action( 'init', function () {
 			'manage_options'
 		),
 	) );
+	add_post_type_support( 'page', 'excerpt' );
 	register_block_pattern_category( 'veritas', array( 'label' => 'Veritas Legal' ) );
 } );
 
@@ -178,7 +198,7 @@ add_action( 'wp_head', function () {
 	if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) ) {
 		return;
 	}
-	$desc = is_singular() ? get_the_excerpt( get_queried_object_id() ) : vl_opt( 'news_lead' );
+	$desc = is_front_page() ? 'Veritas Legal đồng hành pháp lý cùng doanh nghiệp và cá nhân bằng sự minh bạch, tận tâm và chuyên nghiệp.' : ( is_singular() ? get_the_excerpt( get_queried_object_id() ) : vl_opt( 'news_lead' ) );
 	printf( '<meta name="description" content="%s" />' . "\n", esc_attr( wp_strip_all_tags( $desc ) ) );
 	printf( '<meta property="og:title" content="%s" />' . "\n", esc_attr( wp_get_document_title() ) );
 	printf( '<meta property="og:description" content="%s" />' . "\n", esc_attr( wp_strip_all_tags( $desc ) ) );

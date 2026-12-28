@@ -14,7 +14,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 
 .content--archive { padding-top: 40px; }
 .empty { color: var(--ink-2); padding: 24px 0; }
-.pagination .current { background: var(--ink); color: var(--gold-light); border: 1px solid var(--ink); }
+.pagination .current { background: var(--panel-deep); color: var(--gold-light); border: 1px solid var(--gold); }
 .page-head--404 { padding-bottom: 80px; }
 .page-head--404 .search { display: inline-block; margin: 28px 0 12px; }
 .prose--page { padding-bottom: 72px; }
@@ -37,7 +37,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .prose .callout-wp p { font-size: 15px; margin: 0; }
 
 .prose .steps-wp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.prose .steps-wp .wp-block-column { padding: 22px; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--gold); counter-increment: step; }
+.prose .steps-wp .wp-block-column { padding: 22px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--gold); counter-increment: step; }
 .prose .steps-wp { counter-reset: step; }
 .prose .steps-wp .wp-block-column::before {
   content: counter(step, decimal-leading-zero); font-family: var(--serif); font-size: 34px; font-weight: 700; line-height: 1; color: var(--gold);
@@ -52,7 +52,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .prose .wp-block-details[open] summary::after { content: "−"; }
 .prose .wp-block-details p { padding-bottom: 16px; font-size: 15px; margin: 0; }
 
-.prose .wp-block-file { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; border: 1px dashed var(--gold); background: #fff; }
+.prose .wp-block-file { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; border: 1px dashed var(--gold); background: var(--panel); }
 .prose .wp-block-file .wp-block-file__button { background: transparent; color: var(--gold-dark); border: 1px solid var(--gold); border-radius: 0; padding: 10px 20px; font-size: 13px; }
 
 @media (max-width: 782px) { .admin-bar .header { top: 46px; } }

@@ -87,6 +87,7 @@ run_wp language core is-installed vi || run_wp language core install vi
 run_wp site switch-language vi 2>/dev/null || true   # Báo lỗi vô hại nếu đang dùng tiếng Việt
 run_wp theme activate veritas-legal
 run_wp eval-file "$SRC/deploy/site-setup.php" --user=veritas_admin
+run_wp eval-file "$SRC/deploy/content.php" --user=veritas_admin
 
 echo "== Nginx"
 cp "$SRC/deploy/nginx.conf" "$SITE"
