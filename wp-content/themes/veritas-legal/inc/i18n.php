@@ -50,16 +50,28 @@ add_filter( 'page_template_hierarchy', function ( $templates ) {
 	return $templates;
 } );
 
+/** Cờ của theme nếu có, nếu không thì dùng cờ của Polylang (ngôn ngữ admin tự thêm). */
+function vl_flag( $lang ) {
+	$file = "/assets/img/flags/{$lang['slug']}.svg";
+	$url  = is_file( get_template_directory() . $file ) ? get_template_directory_uri() . $file : $lang['flag'];
+	return $url ? sprintf( '<img class="flag" src="%s" width="21" height="14" alt="" />', esc_url( $url ) ) : '';
+}
+
 function vl_lang_switcher() {
 	$langs = function_exists( 'pll_the_languages' ) ? pll_the_languages( array( 'raw' => 1, 'hide_if_empty' => 0 ) ) : array();
 	if ( ! is_array( $langs ) || count( $langs ) < 2 ) {
 		return;
 	}
-	printf( '<details class="lang"><summary aria-label="%s">%s</summary><ul>', esc_attr( vl_t( 'Chọn ngôn ngữ' ) ), esc_html( strtoupper( vl_lang() ) ) );
+	$items   = '';
+	$current = '';
 	foreach ( $langs as $lang ) {
-		printf( '<li><a href="%s" lang="%s" hreflang="%2$s"%s>%s</a></li>', esc_url( $lang['url'] ), esc_attr( $lang['locale'] ), $lang['current_lang'] ? ' aria-current="true"' : '', esc_html( $lang['name'] ) );
+		$flag = vl_flag( $lang );
+		if ( $lang['current_lang'] ) {
+			$current = $flag;
+		}
+		$items .= sprintf( '<li><a href="%s" lang="%s" hreflang="%2$s"%s>%s%s</a></li>', esc_url( $lang['url'] ), esc_attr( $lang['locale'] ), $lang['current_lang'] ? ' aria-current="true"' : '', $flag, esc_html( $lang['name'] ) );
 	}
-	echo '</ul></details>';
+	printf( '<details class="lang"><summary aria-label="%s">%s<span>%s</span></summary><ul>%s</ul></details>', esc_attr( vl_t( 'Chọn ngôn ngữ' ) ), $current, esc_html( strtoupper( vl_lang() ) ), $items ); // phpcs:ignore
 }
 
 /** Các mục trong Tùy biến có thể dịch. */

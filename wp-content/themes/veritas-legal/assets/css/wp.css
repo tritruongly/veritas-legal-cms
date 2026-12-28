@@ -40,7 +40,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .prose .steps-wp .wp-block-column { padding: 22px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--gold); counter-increment: step; }
 .prose .steps-wp { counter-reset: step; }
 .prose .steps-wp .wp-block-column::before {
-  content: counter(step, decimal-leading-zero); font-family: var(--serif); font-size: 34px; font-weight: 700; line-height: 1; color: var(--gold);
+  content: counter(step, decimal-leading-zero); font-family: var(--serif); font-size: 30px; font-weight: 500; line-height: 1; color: var(--gold);
 }
 .prose .steps-wp p { font-size: 14px; line-height: 1.6; margin: 6px 0 0; }
 

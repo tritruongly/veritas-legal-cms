@@ -11,13 +11,12 @@ get_header();
 
 $areas = vl_areas();
 $about = vl_page( 'gioi-thieu' );
-$news  = new WP_Query( array( 'posts_per_page' => 6, 'ignore_sticky_posts' => true, 'no_found_rows' => true ) );
+$news  = new WP_Query( array( 'posts_per_page' => 3, 'ignore_sticky_posts' => true, 'no_found_rows' => true ) );
 $why   = array(
-	array( 'scale', vl_t( 'Tôn trọng sự thật' ), vl_t( 'Nói rõ cả thuận lợi lẫn rủi ro của vụ việc.' ) ),
-	array( 'wallet', vl_t( 'Chi phí minh bạch' ), vl_t( 'Thống nhất phạm vi và chi phí trước khi làm.' ) ),
-	array( 'chat', vl_t( 'Dễ hiểu' ), vl_t( 'Giải thích bằng ngôn ngữ đời thường.' ) ),
-	array( 'clock', vl_t( 'Cập nhật tiến độ' ), vl_t( 'Bạn luôn biết việc đang ở bước nào.' ) ),
-	array( 'shield', vl_t( 'Bảo mật' ), vl_t( 'Giữ kín thông tin và hồ sơ khách hàng.' ) ),
+	array( vl_t( 'Tôn trọng sự thật' ), vl_t( 'Nói rõ cả thuận lợi lẫn rủi ro của vụ việc.' ) ),
+	array( vl_t( 'Chi phí minh bạch' ), vl_t( 'Thống nhất phạm vi và chi phí trước khi làm.' ) ),
+	array( vl_t( 'Cập nhật tiến độ' ), vl_t( 'Bạn luôn biết việc đang ở bước nào.' ) ),
+	array( vl_t( 'Bảo mật' ), vl_t( 'Giữ kín thông tin và hồ sơ khách hàng.' ) ),
 );
 $steps = array(
 	array( vl_t( 'Tiếp nhận' ), vl_t( 'Lắng nghe vấn đề và xem xét hồ sơ bạn đang có.' ) ),
@@ -29,77 +28,57 @@ $steps = array(
 <section class="hero">
 	<div class="container hero__grid">
 		<div>
-			<span class="badge"><?php echo esc_html( vl_t( 'Đồng hành pháp lý' ) ); ?></span>
-			<h1><?php echo preg_replace( '/\*(.+?)\*/u', '<em>$1</em>', esc_html( vl_t( 'Công ty Luật *Veritas*' ) ) ); // phpcs:ignore ?></h1>
+			<span class="badge"><?php echo esc_html( vl_t( 'Đồng hành pháp lý cùng bạn' ) ); ?></span>
+			<h1><?php echo esc_html( vl_t( 'Công ty Luật Veritas' ) ); ?></h1>
 			<p class="hero__lead"><?php echo esc_html( vl_t( 'Veritas nghĩa là “Sự thật”. Chúng tôi giúp doanh nghiệp và cá nhân hiểu rõ quyền lợi, rủi ro và các lựa chọn trước khi quyết định.' ) ); ?></p>
 			<div class="actions">
-				<a class="btn btn--gold" href="<?php echo esc_attr( vl_tel( vl_opt( 'hotline' ) ) ); ?>"><?php echo vl_icon( 'phone' ); // phpcs:ignore ?><?php echo esc_html( vl_t( 'Liên hệ ngay' ) ); ?></a>
-				<?php if ( vl_zalo_url() ) : ?><a class="btn btn--light" href="<?php echo esc_url( vl_zalo_url() ); ?>" target="_blank" rel="noopener"><?php echo vl_icon( 'chat' ); // phpcs:ignore ?><?php echo esc_html( vl_t( 'Tư vấn Zalo' ) ); ?></a><?php endif; ?>
+				<a class="btn btn--gold" href="<?php echo esc_attr( vl_tel( vl_opt( 'hotline' ) ) ); ?>"><?php echo vl_icon( 'phone' ) . esc_html( vl_opt( 'hotline' ) ); // phpcs:ignore ?></a>
+				<?php if ( vl_zalo_url() ) : ?><a class="text-link" href="<?php echo esc_url( vl_zalo_url() ); ?>" target="_blank" rel="noopener"><?php echo esc_html( vl_t( 'Tư vấn Zalo' ) ); ?></a><?php endif; ?>
 			</div>
-			<dl class="facts">
-				<div><dt>2026</dt><dd><?php echo esc_html( vl_t( 'Năm thành lập' ) ); ?></dd></div>
-				<div><dt><?php echo count( $areas ); ?></dt><dd><?php echo esc_html( vl_t( 'Lĩnh vực hành nghề' ) ); ?></dd></div>
-				<div><dt><?php echo esc_html( vl_t( 'TP.HCM' ) ); ?></dt><dd><?php echo esc_html( vl_t( 'Trụ sở chính' ) ); ?></dd></div>
-			</dl>
 		</div>
 		<div class="hero__art">
-			<?php has_post_thumbnail() ? the_post_thumbnail( 'large', array( 'loading' => 'eager' ) ) : get_template_part( 'template-parts/scales' ); ?>
+			<?php if ( has_post_thumbnail() ) : the_post_thumbnail( 'full', array( 'loading' => 'eager' ) ); else : ?>
+			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/hero.jpg' ); ?>" width="1024" height="768" alt="" fetchpriority="high" />
+			<?php endif; ?>
 		</div>
 	</div>
 </section>
 
 <?php if ( $areas ) : ?>
-<section class="section section--tint">
-	<div class="container">
-		<div class="head"><h2><?php echo esc_html( vl_t( 'Dịch vụ pháp lý' ) ); ?></h2><p><?php echo esc_html( vl_t( 'Chọn lĩnh vực gần nhất với vấn đề của bạn để xem phạm vi hỗ trợ và hồ sơ cần chuẩn bị.' ) ); ?></p></div>
-		<div class="areas">
-			<?php foreach ( $areas as $area ) { get_template_part( 'template-parts/area-card', null, array( 'area' => $area ) ); } ?>
-			<a class="area area--ask" href="<?php echo esc_url( vl_cta_url() ); ?>">
-				<span class="area__icon"><?php echo vl_icon( 'chat' ); // phpcs:ignore ?></span>
-				<h3><?php echo esc_html( vl_t( 'Chưa rõ thuộc lĩnh vực nào?' ) ); ?></h3>
-				<p><?php echo esc_html( vl_t( 'Mô tả tình huống của bạn, chúng tôi sẽ giúp xác định hướng xử lý.' ) ); ?></p>
-			</a>
+<section class="section">
+	<div class="container split">
+		<div>
+			<div class="head head--left"><h2><?php echo esc_html( vl_t( 'Lĩnh vực hành nghề' ) ); ?></h2><p><?php echo esc_html( vl_t( 'Chọn lĩnh vực gần nhất với vấn đề của bạn để xem phạm vi hỗ trợ và hồ sơ cần chuẩn bị.' ) ); ?></p></div>
+			<div class="actions"><a class="btn btn--light" href="<?php echo esc_url( vl_cta_url() ); ?>"><?php echo esc_html( vl_t( 'Gửi yêu cầu tư vấn' ) ); ?></a></div>
 		</div>
-		<div class="actions actions--center">
-			<a class="btn btn--gold" href="<?php echo esc_url( vl_cta_url() ); ?>"><?php echo esc_html( vl_t( 'Gửi yêu cầu tư vấn' ) ); ?></a>
-			<a class="btn btn--light" href="<?php echo esc_url( get_permalink( $areas[0]->post_parent ) ); ?>"><?php echo esc_html( vl_t( 'Xem tất cả lĩnh vực' ) ); ?></a>
+		<div class="rows">
+			<?php foreach ( $areas as $area ) : ?>
+			<a class="row" href="<?php echo esc_url( get_permalink( $area ) ); ?>">
+				<?php echo vl_area_icon( vl_base_slug( $area ) ); // phpcs:ignore ?>
+				<h3><?php echo esc_html( get_the_title( $area ) ); ?></h3>
+				<p><?php echo esc_html( $area->post_excerpt ); ?></p>
+				<span class="row__go" aria-hidden="true">→</span>
+			</a>
+			<?php endforeach; ?>
 		</div>
 	</div>
 </section>
 <?php endif; ?>
 
-<section class="section">
-	<div class="container about">
-		<figure class="about__media">
-			<?php
-			if ( $about && has_post_thumbnail( $about ) ) {
-				echo get_the_post_thumbnail( $about, 'large' );
-			} else {
-				get_template_part( 'template-parts/scales' );
-			}
-			?>
-			<figcaption><strong><?php echo esc_html( vl_t( 'Minh bạch & Tận tâm' ) ); ?></strong><?php echo esc_html( vl_t( 'Mọi lời khuyên đều bắt đầu từ sự thật của vụ việc.' ) ); ?></figcaption>
-		</figure>
-		<div>
-			<h2><?php echo esc_html( vl_t( 'Giới thiệu về chúng tôi' ) ); ?></h2>
-			<p><?php echo esc_html( vl_t( 'Một lời khuyên pháp lý chỉ có giá trị khi dựa trên sự thật. Vì vậy chúng tôi bắt đầu bằng việc lắng nghe, xem xét hồ sơ và nói rõ cả thuận lợi lẫn rủi ro.' ) ); ?></p>
-			<ul class="ticks">
-				<?php foreach ( array( vl_t( 'Tư vấn dựa trên quy định đang có hiệu lực và hồ sơ thực tế.' ), vl_t( 'Phạm vi công việc rõ ràng trước khi bắt đầu.' ), vl_t( 'Chi phí được trao đổi và thống nhất trước.' ), vl_t( 'Phục vụ cả doanh nghiệp và cá nhân.' ) ) as $tick ) : ?>
-				<li><?php echo vl_icon( 'check' ) . esc_html( $tick ); // phpcs:ignore ?></li>
-				<?php endforeach; ?>
-			</ul>
-			<?php if ( $about ) : ?><a class="btn btn--gold" href="<?php echo esc_url( get_permalink( $about ) ); ?>"><?php echo esc_html( vl_t( 'Tìm hiểu thêm' ) ); ?></a><?php endif; ?>
-		</div>
-	</div>
-</section>
-
 <section class="section section--tint">
-	<div class="container">
-		<div class="head"><h2><?php echo esc_html( vl_t( 'Vì sao chọn Veritas?' ) ); ?></h2><p><?php echo esc_html( vl_t( 'Những nguyên tắc chúng tôi giữ trong mọi vụ việc.' ) ); ?></p></div>
-		<div class="why">
-			<?php foreach ( $why as $w ) : ?>
-			<div class="why__item"><span class="area__icon"><?php echo vl_icon( $w[0] ); // phpcs:ignore ?></span><h3><?php echo esc_html( $w[1] ); ?></h3><p><?php echo esc_html( $w[2] ); ?></p></div>
-			<?php endforeach; ?>
+	<div class="container about">
+		<div class="about__media">
+			<?php if ( $about && has_post_thumbnail( $about ) ) : echo get_the_post_thumbnail( $about, 'large' ); else : ?>
+			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/consult.jpg' ); ?>" width="1024" height="1024" alt="" loading="lazy" />
+			<?php endif; ?>
+		</div>
+		<div>
+			<h2><?php echo esc_html( vl_t( 'Vì sao chọn Veritas?' ) ); ?></h2>
+			<p><?php echo esc_html( vl_t( 'Một lời khuyên pháp lý chỉ có giá trị khi dựa trên sự thật. Vì vậy chúng tôi bắt đầu bằng việc lắng nghe, xem xét hồ sơ và nói rõ cả thuận lợi lẫn rủi ro.' ) ); ?></p>
+			<div class="why">
+				<?php foreach ( $why as $w ) : ?><div><h3><?php echo esc_html( $w[0] ); ?></h3><p><?php echo esc_html( $w[1] ); ?></p></div><?php endforeach; ?>
+			</div>
+			<?php if ( $about ) : ?><a class="btn btn--light" href="<?php echo esc_url( get_permalink( $about ) ); ?>"><?php echo esc_html( vl_t( 'Tìm hiểu thêm' ) ); ?></a><?php endif; ?>
 		</div>
 	</div>
 </section>

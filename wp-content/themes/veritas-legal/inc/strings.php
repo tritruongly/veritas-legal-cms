@@ -25,8 +25,10 @@ return array(
 	'Veritas – trong tiếng Latin nghĩa là “Sự thật”. Chúng tôi đồng hành pháp lý cùng doanh nghiệp và cá nhân bằng sự minh bạch, tận tâm và chuyên nghiệp.' => array( 'Veritas is Latin for “truth”. We support businesses and individuals with transparent, dedicated and professional legal services.', 'Veritas 在拉丁语中意为“真相”。我们以透明、尽心和专业的态度，为企业和个人提供法律服务。' ),
 
 	// Trang chủ
+	'Công ty Luật Veritas' => array( 'Veritas Law Firm', 'Veritas 律师事务所' ),
+	'Đồng hành pháp lý cùng bạn' => array( 'By your side in legal matters', '您身边的法律伙伴' ),
 	'Đồng hành pháp lý' => array( 'Your legal partner', '您的法律伙伴' ),
-	'Công ty Luật *Veritas*' => array( 'Veritas *Law Firm*', '*Veritas* 律师事务所' ),
+
 	'Veritas nghĩa là “Sự thật”. Chúng tôi giúp doanh nghiệp và cá nhân hiểu rõ quyền lợi, rủi ro và các lựa chọn trước khi quyết định.' => array( 'Veritas means “truth”. We help businesses and individuals understand their rights, risks and options before they decide.', 'Veritas 意为“真相”。我们帮助企业和个人在做出决定之前，充分了解自身的权利、风险与选择。' ),
 	'Liên hệ ngay' => array( 'Contact us now', '立即联系' ),
 	'Tư vấn Zalo' => array( 'Chat on Zalo', 'Zalo 咨询' ),
