@@ -1,0 +1,55 @@
+# CHỈ dùng để chạy thử trên máy local. Server Ubuntu cài trực tiếp Nginx + PHP-FPM + MariaDB.
+name: veritas-legal
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: wordpress
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD: local-only
+
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: local-only
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes: [db:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 40
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      db: { condition: service_healthy }
+    ports: ["127.0.0.1:8088:80"]
+    environment:
+      <<: *wp-env
+      WORDPRESS_DEBUG: "1"
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_DEBUG_LOG', true );
+        define( 'WP_DEBUG_DISPLAY', false );
+    volumes:
+      - wp:/var/www/html
+      - ./wp-content/themes/veritas-legal:/var/www/html/wp-content/themes/veritas-legal
+
+  cli:
+    image: wordpress:cli-php8.3
+    profiles: [tools]
+    user: "33:33"
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      <<: *wp-env
+      HOME: /tmp
+    volumes:
+      - wp:/var/www/html
+      - ./wp-content/themes/veritas-legal:/var/www/html/wp-content/themes/veritas-legal
+      - ./local:/local:ro
+
+volumes:
+  db:
+  wp:

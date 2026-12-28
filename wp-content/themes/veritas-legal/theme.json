@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 2,
+  "settings": {
+    "layout": { "contentSize": "760px", "wideSize": "1200px" },
+    "color": {
+      "defaultPalette": false,
+      "palette": [
+        { "slug": "ivory", "name": "Ngà", "color": "#fdf9ee" },
+        { "slug": "gold", "name": "Vàng", "color": "#b8892f" },
+        { "slug": "gold-dark", "name": "Vàng đậm", "color": "#8a6420" },
+        { "slug": "ink", "name": "Nâu đen", "color": "#1f1a14" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,67 @@
+/* Phần bổ sung khi chạy trên WordPress; giao diện gốc ở main.css */
+
+.admin-bar .header { top: 32px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.thumb.has-img { display: block; }
+.thumb.has-img::after { display: none; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.nav__list a.is-active { color: var(--gold-dark); }
+.search button { position: absolute; right: 0; top: 0; height: 100%; width: 40px; border: 0; background: none; color: inherit; cursor: pointer; }
+.search button svg { position: static; transform: none; display: block; margin: auto; }
+.hp { position: absolute !important; left: -9999px; }
+
+.content--archive { padding-top: 40px; }
+.empty { color: var(--ink-2); padding: 24px 0; }
+.pagination .current { background: var(--ink); color: var(--gold-light); border: 1px solid var(--ink); }
+.page-head--404 { padding-bottom: 80px; }
+.page-head--404 .search { display: inline-block; margin: 28px 0 12px; }
+.prose--page { padding-bottom: 72px; }
+.prev-next a:not(.is-next) { text-align: left; }
+.prev-next a.is-next { grid-column: 2; text-align: right; }
+.article-tags a { color: var(--ink-2); }
+
+/* Block của trình soạn thảo */
+.prose p a:not(.btn), .prose li a { color: var(--gold-dark); text-decoration: underline; text-underline-offset: 3px; }
+.prose img { height: auto; }
+.prose .wp-block-table { overflow-x: auto; border: 1px solid var(--line); }
+.prose .wp-block-table td, .prose .wp-block-table th { border-left: 0; border-right: 0; border-bottom: 0; }
+.prose .wp-block-table thead { border: 0; }
+
+.prose .callout-wp { padding: 20px 24px 20px 72px; background: var(--ivory-2); border: 1px solid var(--gold-light); position: relative; }
+.prose .callout-wp::before {
+  content: "!"; position: absolute; left: 24px; top: 20px; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--gold-grad); color: #fff; font-weight: 700;
+}
+.prose .callout-wp p { font-size: 15px; margin: 0; }
+
+.prose .steps-wp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.prose .steps-wp .wp-block-column { padding: 22px; background: #fff; border: 1px solid var(--line); border-top: 3px solid var(--gold); counter-increment: step; }
+.prose .steps-wp { counter-reset: step; }
+.prose .steps-wp .wp-block-column::before {
+  content: counter(step, decimal-leading-zero); font-family: var(--serif); font-size: 34px; font-weight: 700; line-height: 1; color: var(--gold);
+}
+.prose .steps-wp p { font-size: 14px; line-height: 1.6; margin: 6px 0 0; }
+
+.prose .wp-block-details { border-bottom: 1px solid var(--line); margin-top: 0; }
+.prose :not(.wp-block-details) + .wp-block-details { border-top: 1px solid var(--line); margin-top: 1.1em; }
+.prose .wp-block-details summary { cursor: pointer; list-style: none; padding: 16px 36px 16px 0; position: relative; font-weight: 500; color: var(--ink); font-size: 16px; }
+.prose .wp-block-details summary::-webkit-details-marker { display: none; }
+.prose .wp-block-details summary::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); color: var(--gold); font-size: 24px; font-weight: 300; }
+.prose .wp-block-details[open] summary::after { content: "−"; }
+.prose .wp-block-details p { padding-bottom: 16px; font-size: 15px; margin: 0; }
+
+.prose .wp-block-file { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; border: 1px dashed var(--gold); background: #fff; }
+.prose .wp-block-file .wp-block-file__button { background: transparent; color: var(--gold-dark); border: 1px solid var(--gold); border-radius: 0; padding: 10px 20px; font-size: 13px; }
+
+@media (max-width: 782px) { .admin-bar .header { top: 46px; } }
+@media (max-width: 600px) { .admin-bar .header { top: 0; } }
+@media (max-width: 720px) {
+  .byline .meta span:first-child:not(.meta__job) { display: inline; }
+  .byline .meta .meta__job { display: none; }
+  .byline .meta span:nth-child(2)::before { display: inline; }
+  .byline .meta .meta__job + span::before { display: none; }
+  .prose .steps-wp { grid-template-columns: 1fr; }
+  .prev-next a.is-next { grid-column: auto; text-align: left; }
+}

@@ -1,0 +1,8 @@
+# Chỉ commit theme và script, không commit WordPress core, uploads hay cấu hình bí mật
+wp-config.php
+.env
+*.sql
+*.log
+wp-content/uploads/
+dist/
+screenshots/
