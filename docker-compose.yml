@@ -51,6 +51,7 @@ services:
       - ./wp-content/themes/veritas-legal:/var/www/html/wp-content/themes/veritas-legal
       - ./wp-content/plugins/veritas-ho-so:/var/www/html/wp-content/plugins/veritas-ho-so
       - ./local:/local:ro
+      - ./deploy:/deploy:ro
 
 volumes:
   db:

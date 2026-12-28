@@ -91,6 +91,14 @@ run_wp eval-file "$SRC/deploy/site-setup.php" --user=veritas_admin
 run_wp eval-file "$SRC/deploy/content.php" --user=veritas_admin
 run_wp plugin is-active veritas-ho-so || run_wp plugin activate veritas-ho-so
 
+echo "== Đa ngôn ngữ"
+run_wp language core is-installed zh_CN || run_wp language core install zh_CN
+run_wp plugin is-installed polylang || run_wp plugin install polylang --version=3.9.3
+run_wp plugin is-active polylang || run_wp plugin activate polylang
+run_wp eval-file "$SRC/deploy/i18n.php" languages --user=veritas_admin
+run_wp eval-file "$SRC/deploy/i18n.php" content --user=veritas_admin
+run_wp rewrite flush
+
 echo "== Nginx"
 cp "$SRC/deploy/nginx.conf" "$SITE"
 ln -sfn "$SITE" "$LINK"

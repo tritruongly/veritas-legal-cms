@@ -12,7 +12,7 @@ $lead   = $args['lead'] ?? ( has_excerpt() ? get_the_excerpt() : '' );
 			<?php if ( ! empty( $args['actions'] ) ) : ?>
 			<div class="actions">
 				<a class="btn btn--gold" href="<?php echo esc_attr( vl_tel( vl_opt( 'hotline' ) ) ); ?>"><?php echo vl_icon( 'phone' ) . esc_html( vl_opt( 'hotline' ) ); // phpcs:ignore ?></a>
-				<a class="btn btn--light" href="#tu-van">Gửi yêu cầu tư vấn</a>
+				<a class="btn btn--light" href="#tu-van"><?php echo esc_html( vl_t( 'Gửi yêu cầu tư vấn' ) ); ?></a>
 			</div>
 			<?php endif; ?>
 		</div>

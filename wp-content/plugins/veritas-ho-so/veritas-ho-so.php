@@ -29,24 +29,54 @@ const VLHS_FIELDS = array(
 	'due'          => 'Ngày hẹn trả kết quả',
 	'docs_have'    => 'Giấy tờ đã nhận',
 	'docs_missing' => 'Giấy tờ còn thiếu',
+	'lang'         => 'Ngôn ngữ của khách',
 );
 
 require __DIR__ . '/inc/admin.php';
 require __DIR__ . '/inc/portal.php';
 
+/* ---------- Đa ngôn ngữ (Polylang) ---------- */
+
+/** wp-admin luôn hiện tiếng Việt; trang khách theo ngôn ngữ đang xem, hoặc theo $lang nếu có. */
+function vlhs_t( $text, $lang = '' ) {
+	if ( $lang ) {
+		return function_exists( 'pll_translate_string' ) ? pll_translate_string( $text, $lang ) : $text;
+	}
+	return ! is_admin() && function_exists( 'pll__' ) ? pll__( $text ) : $text;
+}
+
+function vlhs_languages() {
+	return function_exists( 'pll_languages_list' ) ? array_combine( pll_languages_list(), pll_languages_list( array( 'fields' => 'name' ) ) ) : array();
+}
+
+add_action( 'init', function () {
+	if ( function_exists( 'pll_register_string' ) && ( is_admin() || ( defined( 'WP_CLI' ) && WP_CLI ) ) ) {
+		foreach ( array_keys( require __DIR__ . '/inc/strings.php' ) as $text ) {
+			pll_register_string( mb_substr( $text, 0, 40 ), $text, 'Theo dõi hồ sơ', mb_strlen( $text ) > 80 );
+		}
+	}
+} );
+
+/** Đang xem trang tra cứu hồ sơ, ở bất kỳ ngôn ngữ nào. */
+function vlhs_is_portal() {
+	$page = is_page() ? get_page_by_path( VLHS_PAGE ) : null;
+	$id   = get_queried_object_id();
+	return $page && ( $page->ID === $id || ( function_exists( 'pll_get_post' ) && (int) pll_get_post( $id, 'vi' ) === $page->ID ) );
+}
+
 /* ---------- Trạng thái ---------- */
 
 function vlhs_modes() {
 	return array(
-		'full' => 'Giao hết cho công ty',
-		'self' => 'Khách tự đi nộp',
+		'full' => vlhs_t( 'Giao hết cho công ty' ),
+		'self' => vlhs_t( 'Khách tự đi nộp' ),
 	);
 }
 
 /** Các bước chính, tên bước thay đổi theo hình thức. */
-function vlhs_steps( $mode ) {
-	$self = 'self' === $mode;
-	return array(
+function vlhs_steps( $mode, $lang = '' ) {
+	$self  = 'self' === $mode;
+	$steps = array(
 		'new'       => 'Tiếp nhận yêu cầu',
 		'consult'   => 'Tư vấn, báo giá',
 		'docs'      => $self ? 'Nhận giấy tờ qua Zalo' : 'Nhận giấy tờ, ủy quyền',
@@ -55,17 +85,18 @@ function vlhs_steps( $mode ) {
 		'result'    => 'Có kết quả',
 		'done'      => $self ? 'Hoàn tất' : 'Đã bàn giao kết quả',
 	);
+	return array_map( fn( $text ) => vlhs_t( $text, $lang ), $steps );
 }
 
-function vlhs_statuses( $mode ) {
-	return vlhs_steps( $mode ) + array(
-		'supplement' => 'Cần bổ sung giấy tờ',
-		'cancelled'  => 'Đã hủy',
+function vlhs_statuses( $mode, $lang = '' ) {
+	return vlhs_steps( $mode, $lang ) + array(
+		'supplement' => vlhs_t( 'Cần bổ sung giấy tờ', $lang ),
+		'cancelled'  => vlhs_t( 'Đã hủy', $lang ),
 	);
 }
 
-function vlhs_status_label( $case ) {
-	return vlhs_statuses( $case['mode'] )[ $case['status'] ] ?? '';
+function vlhs_status_label( $case, $lang = '' ) {
+	return vlhs_statuses( $case['mode'], $lang )[ $case['status'] ] ?? '';
 }
 
 /* ---------- Dữ liệu ---------- */
@@ -147,17 +178,24 @@ function vlhs_find( $code, $phone ) {
 	return $ids ? vlhs_get( $ids[0] ) : null;
 }
 
-function vlhs_date( $ymd ) {
+function vlhs_date_format( $lang = '' ) {
+	$lang = $lang ?: ( ! is_admin() && function_exists( 'pll_current_language' ) ? pll_current_language() : 'vi' );
+	return array( 'en' => 'j M Y', 'zh' => 'Y年n月j日' )[ $lang ] ?? 'd/m/Y';
+}
+
+function vlhs_date( $ymd, $lang = '' ) {
 	$time = $ymd ? strtotime( $ymd ) : false;
-	return $time ? gmdate( 'd/m/Y', $time ) : '';
+	return $time ? gmdate( vlhs_date_format( $lang ), $time ) : '';
 }
 
 function vlhs_is_open( $case ) {
 	return ! in_array( $case['status'], array( 'result', 'done', 'cancelled' ), true );
 }
 
-function vlhs_portal_url() {
-	return home_url( '/' . VLHS_PAGE . '/' );
+function vlhs_portal_url( $lang = '' ) {
+	$page = get_page_by_path( VLHS_PAGE );
+	$id   = $page && function_exists( 'pll_get_post' ) ? pll_get_post( $page->ID, $lang ?: ( is_admin() ? 'vi' : '' ) ) : 0;
+	return $page ? get_permalink( $id ?: $page ) : home_url( '/' . VLHS_PAGE . '/' );
 }
 
 /* ---------- Kiểu dữ liệu, vai trò, trang ---------- */

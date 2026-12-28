@@ -27,7 +27,7 @@ function vl_icon( $name ) {
 
 /** Trang con của "Lĩnh vực hành nghề". */
 function vl_areas() {
-	$page = get_page_by_path( 'linh-vuc' );
+	$page = vl_page( 'linh-vuc' );
 	return $page ? get_pages( array( 'parent' => $page->ID, 'sort_column' => 'menu_order' ) ) : array();
 }
 
@@ -44,7 +44,7 @@ function vl_area_icon( $slug ) {
 
 /** Menu chính: tự thêm các lĩnh vực làm menu con, trừ khi menu đã có sẵn mục con. */
 add_filter( 'wp_nav_menu_objects', function ( $items, $args ) {
-	$areas = get_page_by_path( 'linh-vuc' );
+	$areas = vl_page( 'linh-vuc' );
 	if ( 'primary' !== $args->theme_location || ! $areas ) {
 		return $items;
 	}
@@ -82,8 +82,9 @@ function vl_sections( $html ) {
 function vl_map( $address ) {
 	if ( $address ) {
 		printf(
-			'<iframe class="map" src="%s" title="Bản đồ trụ sở Veritas Legal" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>',
-			esc_url( 'https://www.google.com/maps?output=embed&hl=vi&q=' . rawurlencode( $address ) )
+			'<iframe class="map" src="%s" title="%s" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>',
+			esc_url( 'https://www.google.com/maps?output=embed&hl=' . ( 'zh' === vl_lang() ? 'zh-CN' : vl_lang() ) . '&q=' . rawurlencode( $address ) ),
+			esc_attr( vl_t( 'Bản đồ trụ sở Veritas Legal' ) )
 		);
 	}
 }
@@ -116,12 +117,16 @@ function vl_handle_lead() {
 	$ok      = false;
 
 	if ( wp_verify_nonce( $text( '_vllead', 50 ), 'vl_lead' ) && '' === $text( 'website', 50 ) && $sent < 5 && preg_match( '/^\+?\d{9,14}$/', $phone ) && '' !== $message ) {
-		$ok = (bool) wp_insert_post( wp_slash( array(
+		$lead = wp_insert_post( wp_slash( array(
 			'post_type'    => 'vl_lead',
 			'post_status'  => 'private',
 			'post_title'   => trim( "$phone $name" ),
 			'post_content' => "Họ tên: $name\nĐiện thoại: $phone\nEmail: $email\n\n$message",
 		) ) );
+		$ok   = (bool) $lead;
+		if ( $ok ) {
+			update_post_meta( $lead, '_vl_lang', sanitize_key( $text( 'lang_code', 10 ) ) );
+		}
 		set_transient( $key, $sent + 1, 10 * MINUTE_IN_SECONDS );
 	}
 	$back = remove_query_arg( 'tu-van', wp_get_referer() ?: home_url( '/' ) );

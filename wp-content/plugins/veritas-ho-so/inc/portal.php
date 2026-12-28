@@ -34,14 +34,14 @@ function vlhs_fail( $subject ) {
 
 // Áp dụng cho mọi đường đăng nhập, kể cả wp-login.php.
 add_filter( 'authenticate', function ( $user, $login ) {
-	return $login && vlhs_blocked( $login ) ? new WP_Error( 'vlhs_blocked', 'Bạn đã thử sai quá nhiều lần. Vui lòng thử lại sau 15 phút.' ) : $user;
+	return $login && vlhs_blocked( $login ) ? new WP_Error( 'vlhs_blocked', vlhs_t( 'Bạn đã thử sai quá nhiều lần. Vui lòng thử lại sau 15 phút.' ) ) : $user;
 }, 100, 2 );
 add_action( 'wp_login_failed', function ( $login, $error = null ) {
 	if ( ! $error || 'vlhs_blocked' !== $error->get_error_code() ) {
 		vlhs_fail( $login );
 	}
 }, 10, 2 );
-add_filter( 'login_errors', fn( $message ) => str_contains( $message, '15 phút' ) ? $message : 'Thông tin đăng nhập chưa đúng.' );
+add_filter( 'login_errors', fn( $message ) => str_contains( $message, vlhs_t( 'Bạn đã thử sai quá nhiều lần. Vui lòng thử lại sau 15 phút.' ) ) ? $message : 'Thông tin đăng nhập chưa đúng.' );
 
 /* ---------- Khách không vào wp-admin, không lộ qua trang tác giả ---------- */
 
@@ -77,7 +77,7 @@ function vlhs_state( $set = null ) {
 }
 
 add_action( 'template_redirect', function () {
-	if ( ! is_page( VLHS_PAGE ) ) {
+	if ( ! vlhs_is_portal() ) {
 		return;
 	}
 	nocache_headers();
@@ -85,14 +85,14 @@ add_action( 'template_redirect', function () {
 	wp_enqueue_style( 'vlhs-portal', plugins_url( 'assets/portal.css', __DIR__ ), array(), filemtime( plugin_dir_path( __DIR__ ) . 'assets/portal.css' ) );
 
 	if ( 'doi' === ( $_GET['mat-khau'] ?? '' ) ) {
-		vlhs_state( array( 'notice' => 'Đã đổi mật khẩu.' ) );
+		vlhs_state( array( 'notice' => vlhs_t( 'Đã đổi mật khẩu.' ) ) );
 	}
 	$action = $_POST['vlhs_action'] ?? '';
 	if ( ! is_string( $action ) || ! $action ) {
 		return;
 	}
 	if ( ! wp_verify_nonce( $_POST['_vlhs'] ?? '', 'vlhs_portal' ) ) {
-		vlhs_state( array( 'error' => 'Phiên đã hết hạn, vui lòng thử lại.' ) );
+		vlhs_state( array( 'error' => vlhs_t( 'Phiên đã hết hạn, vui lòng thử lại.' ) ) );
 		return;
 	}
 	$text = fn( $key ) => is_string( $_POST[ $key ] ?? null ) ? trim( wp_unslash( $_POST[ $key ] ) ) : '';
@@ -101,13 +101,13 @@ add_action( 'template_redirect', function () {
 		$code  = strtoupper( preg_replace( '/[^A-Za-z0-9-]/', '', $text( 'code' ) ) );
 		$phone = vlhs_phone( $text( 'phone' ) );
 		if ( vlhs_blocked( $code ) ) {
-			vlhs_state( array( 'error' => 'Bạn đã thử sai quá nhiều lần. Vui lòng thử lại sau 15 phút.' ) );
+			vlhs_state( array( 'error' => vlhs_t( 'Bạn đã thử sai quá nhiều lần. Vui lòng thử lại sau 15 phút.' ) ) );
 			return;
 		}
 		$case = $code && $phone ? vlhs_find( $code, $phone ) : null;
 		if ( ! $case ) {
 			vlhs_fail( $code );
-			vlhs_state( array( 'error' => 'Không tìm thấy hồ sơ. Bạn kiểm tra lại mã hồ sơ và số điện thoại đã đăng ký.' ) );
+			vlhs_state( array( 'error' => vlhs_t( 'Không tìm thấy hồ sơ. Bạn kiểm tra lại mã hồ sơ và số điện thoại đã đăng ký.' ) ) );
 			return;
 		}
 		vlhs_state( array( 'case' => $case ) );
@@ -120,7 +120,7 @@ add_action( 'template_redirect', function () {
 			'remember'      => ! empty( $_POST['remember'] ),
 		) );
 		if ( is_wp_error( $user ) ) {
-			vlhs_state( array( 'error' => 'vlhs_blocked' === $user->get_error_code() ? $user->get_error_message() : 'Số điện thoại hoặc mật khẩu chưa đúng.' ) );
+			vlhs_state( array( 'error' => 'vlhs_blocked' === $user->get_error_code() ? $user->get_error_message() : vlhs_t( 'Số điện thoại hoặc mật khẩu chưa đúng.' ) ) );
 			return;
 		}
 		wp_safe_redirect( vlhs_is_client( $user ) ? vlhs_portal_url() : admin_url( 'edit.php?post_type=vl_case' ) );
@@ -131,11 +131,11 @@ add_action( 'template_redirect', function () {
 		$old  = is_string( $_POST['old'] ?? null ) ? wp_unslash( $_POST['old'] ) : '';
 		if ( vlhs_blocked( $user->user_login ) || ! wp_check_password( $old, $user->user_pass, $user->ID ) ) {
 			vlhs_fail( $user->user_login );
-			vlhs_state( array( 'error' => 'Mật khẩu hiện tại chưa đúng.' ) );
+			vlhs_state( array( 'error' => vlhs_t( 'Mật khẩu hiện tại chưa đúng.' ) ) );
 			return;
 		}
 		if ( mb_strlen( $new ) < 8 ) {
-			vlhs_state( array( 'error' => 'Mật khẩu mới cần ít nhất 8 ký tự.' ) );
+			vlhs_state( array( 'error' => vlhs_t( 'Mật khẩu mới cần ít nhất 8 ký tự.' ) ) );
 			return;
 		}
 		wp_set_password( $new, $user->ID );
@@ -177,7 +177,7 @@ function vlhs_render_case( $case, $full ) {
 	?>
 	<div class="hs-case">
 		<div class="hs-case__head">
-			<div><small><?php echo esc_html( $case['code'] ); ?></small><h3><?php echo esc_html( $case['service'] ?: 'Hồ sơ pháp lý' ); ?></h3></div>
+			<div><small><?php echo esc_html( $case['code'] ); ?></small><h3><?php echo esc_html( $case['service'] ?: vlhs_t( 'Hồ sơ pháp lý' ) ); ?></h3></div>
 			<span class="hs-status hs-status--<?php echo esc_attr( $case['status'] ); ?>"><?php echo esc_html( vlhs_status_label( $case ) ); ?></span>
 		</div>
 		<ol class="hs-steps">
@@ -185,10 +185,10 @@ function vlhs_render_case( $case, $full ) {
 			<li class="<?php echo $i < $pos || 'done' === $case['status'] ? 'is-done' : ( $i === $pos ? 'is-now' : '' ); ?>"<?php echo $i === $pos ? ' aria-current="step"' : ''; ?>><?php echo esc_html( $steps[ $key ] ); ?></li>
 			<?php endforeach; ?>
 		</ol>
-		<dl class="hs-info"><?php foreach ( $rows as $label => $value ) : ?><div><dt><?php echo esc_html( $label ); ?></dt><dd><?php echo esc_html( $value ); ?></dd></div><?php endforeach; ?></dl>
-		<?php if ( $case['docs_missing'] ) : ?><div class="hs-docs hs-docs--missing"><strong>Giấy tờ cần gửi thêm qua Zalo</strong><?php echo vlhs_lines( $case['docs_missing'] ); // phpcs:ignore ?></div><?php endif; ?>
-		<?php if ( $full && $case['docs_have'] ) : ?><div class="hs-docs"><strong>Giấy tờ công ty đã nhận</strong><?php echo vlhs_lines( $case['docs_have'] ); // phpcs:ignore ?></div><?php endif; ?>
-		<h4>Lịch sử cập nhật</h4>
+		<dl class="hs-info"><?php foreach ( $rows as $label => $value ) : ?><div><dt><?php echo esc_html( vlhs_t( $label ) ); ?></dt><dd><?php echo esc_html( $value ); ?></dd></div><?php endforeach; ?></dl>
+		<?php if ( $case['docs_missing'] ) : ?><div class="hs-docs hs-docs--missing"><strong><?php echo esc_html( vlhs_t( 'Giấy tờ cần gửi thêm qua Zalo' ) ); ?></strong><?php echo vlhs_lines( $case['docs_missing'] ); // phpcs:ignore ?></div><?php endif; ?>
+		<?php if ( $full && $case['docs_have'] ) : ?><div class="hs-docs"><strong><?php echo esc_html( vlhs_t( 'Giấy tờ công ty đã nhận' ) ); ?></strong><?php echo vlhs_lines( $case['docs_have'] ); // phpcs:ignore ?></div><?php endif; ?>
+		<h4><?php echo esc_html( vlhs_t( 'Lịch sử cập nhật' ) ); ?></h4>
 		<ol class="hs-log">
 			<?php
 			$last   = null;
@@ -202,7 +202,7 @@ function vlhs_render_case( $case, $full ) {
 			}
 			foreach ( array_reverse( $public ) as $row ) :
 				?>
-			<li><time><?php echo esc_html( wp_date( 'd/m/Y H:i', $row['time'] ) ); ?></time><strong><?php echo esc_html( $labels[ $row['status'] ] ?? '' ); ?></strong><?php echo $row['public'] ? '<p>' . nl2br( esc_html( $row['public'] ) ) . '</p>' : ''; ?></li>
+			<li><time><?php echo esc_html( wp_date( vlhs_date_format() . ' H:i', $row['time'] ) ); ?></time><strong><?php echo esc_html( $labels[ $row['status'] ] ?? '' ); ?></strong><?php echo $row['public'] ? '<p>' . nl2br( esc_html( $row['public'] ) ) . '</p>' : ''; ?></li>
 			<?php endforeach; ?>
 		</ol>
 	</div>
@@ -227,33 +227,33 @@ add_shortcode( 'veritas_ho_so', function () {
 	if ( vlhs_is_client() ) {
 		$user = wp_get_current_user();
 		$ids  = get_posts( array( 'post_type' => 'vl_case', 'post_status' => 'private', 'numberposts' => 100, 'fields' => 'ids', 'meta_key' => '_vlhs_client', 'meta_value' => (string) $user->ID ) );
-		$out .= '<div class="hs-bar"><h2>Hồ sơ của ' . esc_html( $user->display_name ) . '</h2><a href="' . esc_url( wp_logout_url( vlhs_portal_url() ) ) . '">Đăng xuất</a></div>';
+		$out .= '<div class="hs-bar"><h2>' . esc_html( sprintf( vlhs_t( 'Hồ sơ của %s' ), $user->display_name ) ) . '</h2><a href="' . esc_url( wp_logout_url( vlhs_portal_url() ) ) . '">' . esc_html( vlhs_t( 'Đăng xuất' ) ) . '</a></div>';
 		foreach ( $ids as $i => $id ) {
 			$case = vlhs_get( $id );
-			$out .= '<details class="hs-item"' . ( 0 === $i ? ' open' : '' ) . '><summary>' . esc_html( $case['code'] . ' · ' . ( $case['service'] ?: 'Hồ sơ pháp lý' ) ) . '<span>' . esc_html( vlhs_status_label( $case ) ) . '</span></summary>' . vlhs_render_case( $case, true ) . '</details>';
+			$out .= '<details class="hs-item"' . ( 0 === $i ? ' open' : '' ) . '><summary>' . esc_html( $case['code'] . ' · ' . ( $case['service'] ?: vlhs_t( 'Hồ sơ pháp lý' ) ) ) . '<span>' . esc_html( vlhs_status_label( $case ) ) . '</span></summary>' . vlhs_render_case( $case, true ) . '</details>';
 		}
 		if ( ! $ids ) {
-			$out .= '<p>Bạn chưa có hồ sơ nào.</p>';
+			$out .= '<p>' . esc_html( vlhs_t( 'Bạn chưa có hồ sơ nào.' ) ) . '</p>';
 		}
-		$out .= '<details class="hs-item"><summary>Đổi mật khẩu</summary>' . vlhs_form_open( 'password' )
-			. '<label>Mật khẩu hiện tại<input type="password" name="old" required autocomplete="current-password" /></label>'
-			. '<label>Mật khẩu mới (ít nhất 8 ký tự)<input type="password" name="new" required minlength="8" autocomplete="new-password" /></label>'
-			. '<button class="btn btn--gold">Đổi mật khẩu</button></form></details>';
+		$out .= '<details class="hs-item"><summary>' . esc_html( vlhs_t( 'Đổi mật khẩu' ) ) . '</summary>' . vlhs_form_open( 'password' )
+			. '<label>' . esc_html( vlhs_t( 'Mật khẩu hiện tại' ) ) . '<input type="password" name="old" required autocomplete="current-password" /></label>'
+			. '<label>' . esc_html( vlhs_t( 'Mật khẩu mới (ít nhất 8 ký tự)' ) ) . '<input type="password" name="new" required minlength="8" autocomplete="new-password" /></label>'
+			. '<button class="btn btn--gold">' . esc_html( vlhs_t( 'Đổi mật khẩu' ) ) . '</button></form></details>';
 		return $out . '</div>';
 	}
 
 	if ( $state['case'] ) {
-		return $out . vlhs_render_case( $state['case'], false ) . '<p><a class="btn btn--light" href="' . esc_url( vlhs_portal_url() ) . '">Tra cứu hồ sơ khác</a></p></div>';
+		return $out . vlhs_render_case( $state['case'], false ) . '<p><a class="btn btn--light" href="' . esc_url( vlhs_portal_url() ) . '">' . esc_html( vlhs_t( 'Tra cứu hồ sơ khác' ) ) . '</a></p></div>';
 	}
 
-	$out .= '<div class="hs-forms"><div class="hs-box"><h2>Tra cứu nhanh</h2><p>Nhập mã hồ sơ nhân viên đã gửi cho bạn qua Zalo.</p>' . vlhs_form_open( 'lookup' )
-		. '<label>Mã hồ sơ<input type="text" name="code" required maxlength="40" placeholder="VT-2612-0001-ABCDE" autocomplete="off" /></label>'
-		. '<label>Số điện thoại đã đăng ký<input type="tel" name="phone" required maxlength="20" autocomplete="tel" /></label>'
-		. '<button class="btn btn--gold">Tra cứu</button></form></div>';
-	$out .= '<div class="hs-box"><h2>Đăng nhập</h2><p>Xem tất cả hồ sơ của bạn. Tài khoản do Veritas Legal cấp.</p>' . vlhs_form_open( 'login' )
-		. '<label>Số điện thoại<input type="text" name="login" required maxlength="60" autocomplete="username" /></label>'
-		. '<label>Mật khẩu<input type="password" name="password" required autocomplete="current-password" /></label>'
-		. '<label class="hs-check"><input type="checkbox" name="remember" value="1" /> Ghi nhớ đăng nhập</label>'
-		. '<button class="btn btn--gold">Đăng nhập</button><small>Quên mật khẩu? Nhắn Zalo để nhân viên cấp lại.</small></form></div></div>';
+	$out .= '<div class="hs-forms"><div class="hs-box"><h2>' . esc_html( vlhs_t( 'Tra cứu nhanh' ) ) . '</h2><p>' . esc_html( vlhs_t( 'Nhập mã hồ sơ nhân viên đã gửi cho bạn qua Zalo.' ) ) . '</p>' . vlhs_form_open( 'lookup' )
+		. '<label>' . esc_html( vlhs_t( 'Mã hồ sơ' ) ) . '<input type="text" name="code" required maxlength="40" placeholder="VT-2612-0001-ABCDE" autocomplete="off" /></label>'
+		. '<label>' . esc_html( vlhs_t( 'Số điện thoại đã đăng ký' ) ) . '<input type="tel" name="phone" required maxlength="20" autocomplete="tel" /></label>'
+		. '<button class="btn btn--gold">' . esc_html( vlhs_t( 'Tra cứu' ) ) . '</button></form></div>';
+	$out .= '<div class="hs-box"><h2>' . esc_html( vlhs_t( 'Đăng nhập' ) ) . '</h2><p>' . esc_html( vlhs_t( 'Xem tất cả hồ sơ của bạn. Tài khoản do Veritas Legal cấp.' ) ) . '</p>' . vlhs_form_open( 'login' )
+		. '<label>' . esc_html( vlhs_t( 'Số điện thoại' ) ) . '<input type="text" name="login" required maxlength="60" autocomplete="username" /></label>'
+		. '<label>' . esc_html( vlhs_t( 'Mật khẩu' ) ) . '<input type="password" name="password" required autocomplete="current-password" /></label>'
+		. '<label class="hs-check"><input type="checkbox" name="remember" value="1" /> ' . esc_html( vlhs_t( 'Ghi nhớ đăng nhập' ) ) . '</label>'
+		. '<button class="btn btn--gold">' . esc_html( vlhs_t( 'Đăng nhập' ) ) . '</button><small>' . esc_html( vlhs_t( 'Quên mật khẩu? Nhắn Zalo để nhân viên cấp lại.' ) ) . '</small></form></div></div>';
 	return $out . '</div>';
 } );

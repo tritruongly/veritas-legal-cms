@@ -21,12 +21,12 @@ if ( count( $related ) < 3 ) {
 ?>
 <div class="container detail">
 	<article class="detail__card">
-		<p class="breadcrumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Trang chủ</a> <span>/</span> <a href="<?php echo esc_url( vl_news_url() ); ?>">Tin tức</a></p>
+		<p class="breadcrumb"><a href="<?php echo esc_url( vl_home() ); ?>"><?php echo esc_html( vl_t( 'Trang chủ' ) ); ?></a> <span>/</span> <a href="<?php echo esc_url( vl_news_url() ); ?>"><?php echo esc_html( vl_t( 'Tin tức' ) ); ?></a></p>
 		<h1><?php the_title(); ?></h1>
 		<div class="detail__meta">
 			<strong><?php echo esc_html( $author ); ?></strong>
 			<?php if ( $job ) : ?><span><?php echo esc_html( $job ); ?></span><?php endif; ?>
-			<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'd/m/Y' ) ); ?></time>
+			<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( vl_date_format() ) ); ?></time>
 			<span><?php echo esc_html( vl_reading_time() ); ?></span>
 			<?php if ( $cats ) : ?><a class="chip" href="<?php echo esc_url( get_category_link( $cats[0] ) ); ?>"><?php echo esc_html( $cats[0]->name ); ?></a><?php endif; ?>
 		</div>
@@ -40,7 +40,7 @@ if ( count( $related ) < 3 ) {
 
 		<?php if ( count( $toc ) > 1 ) : ?>
 		<details class="toc-box" open>
-			<summary>Nội dung bài viết</summary>
+			<summary><?php echo esc_html( vl_t( 'Nội dung bài viết' ) ); ?></summary>
 			<ol class="toc">
 				<?php foreach ( $toc as $id => $label ) : ?><li><a href="#<?php echo esc_attr( $id ); ?>"><?php echo esc_html( html_entity_decode( $label, ENT_QUOTES, 'UTF-8' ) ); ?></a></li><?php endforeach; ?>
 			</ol>
@@ -49,32 +49,32 @@ if ( count( $related ) < 3 ) {
 
 		<div class="prose">
 			<?php echo $content; // phpcs:ignore -- đã qua the_content. ?>
-			<?php the_tags( '<div class="article-tags"><span>Từ khóa:</span>', '', '</div>' ); ?>
+			<?php the_tags( '<div class="article-tags"><span>' . esc_html( vl_t( 'Từ khóa:' ) ) . '</span>', '', '</div>' ); ?>
 		</div>
 
 		<div class="share">
-			<span>Chia sẻ</span>
-			<a href="https://www.facebook.com/sharer/sharer.php?u=<?php echo esc_attr( $url ); ?>" target="_blank" rel="noopener" aria-label="Chia sẻ Facebook">f</a>
-			<a href="https://www.linkedin.com/sharing/share-offsite/?url=<?php echo esc_attr( $url ); ?>" target="_blank" rel="noopener" aria-label="Chia sẻ LinkedIn">in</a>
-			<button type="button" data-copy-link aria-label="Sao chép liên kết">⧉</button>
+			<span><?php echo esc_html( vl_t( 'Chia sẻ' ) ); ?></span>
+			<a href="https://www.facebook.com/sharer/sharer.php?u=<?php echo esc_attr( $url ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( vl_t( 'Chia sẻ Facebook' ) ); ?>">f</a>
+			<a href="https://www.linkedin.com/sharing/share-offsite/?url=<?php echo esc_attr( $url ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( vl_t( 'Chia sẻ LinkedIn' ) ); ?>">in</a>
+			<button type="button" data-copy-link aria-label="<?php echo esc_attr( vl_t( 'Sao chép liên kết' ) ); ?>">⧉</button>
 		</div>
 
 		<?php if ( $bio ) : ?>
 		<div class="author-box">
 			<div class="avatar avatar--lg" aria-hidden="true"><?php echo esc_html( vl_initials( $author ) ); ?></div>
 			<div>
-				<span class="tag">Tác giả</span>
+				<span class="tag"><?php echo esc_html( vl_t( 'Tác giả' ) ); ?></span>
 				<h4><?php echo esc_html( $author ); ?></h4>
 				<p><?php echo esc_html( $bio ); ?></p>
-				<a href="<?php echo esc_url( get_author_posts_url( (int) get_the_author_meta( 'ID' ) ) ); ?>" class="link-gold">Xem các bài viết →</a>
+				<a href="<?php echo esc_url( get_author_posts_url( (int) get_the_author_meta( 'ID' ) ) ); ?>" class="link-gold"><?php echo esc_html( vl_t( 'Xem các bài viết →' ) ); ?></a>
 			</div>
 		</div>
 		<?php endif; ?>
 
 		<?php if ( $prev || $next ) : ?>
-		<nav class="prev-next" aria-label="Bài trước và bài tiếp">
-			<?php if ( $prev ) : ?><a href="<?php echo esc_url( get_permalink( $prev ) ); ?>"><span>‹ Bài trước</span><strong><?php echo esc_html( get_the_title( $prev ) ); ?></strong></a><?php endif; ?>
-			<?php if ( $next ) : ?><a class="is-next" href="<?php echo esc_url( get_permalink( $next ) ); ?>"><span>Bài tiếp ›</span><strong><?php echo esc_html( get_the_title( $next ) ); ?></strong></a><?php endif; ?>
+		<nav class="prev-next" aria-label="<?php echo esc_attr( vl_t( 'Bài trước và bài tiếp' ) ); ?>">
+			<?php if ( $prev ) : ?><a href="<?php echo esc_url( get_permalink( $prev ) ); ?>"><span><?php echo esc_html( vl_t( '‹ Bài trước' ) ); ?></span><strong><?php echo esc_html( get_the_title( $prev ) ); ?></strong></a><?php endif; ?>
+			<?php if ( $next ) : ?><a class="is-next" href="<?php echo esc_url( get_permalink( $next ) ); ?>"><span><?php echo esc_html( vl_t( 'Bài tiếp ›' ) ); ?></span><strong><?php echo esc_html( get_the_title( $next ) ); ?></strong></a><?php endif; ?>
 		</nav>
 		<?php endif; ?>
 
@@ -85,11 +85,11 @@ if ( count( $related ) < 3 ) {
 		<?php get_template_part( 'template-parts/contact-box' ); ?>
 		<?php if ( $related ) : ?>
 		<div class="widget">
-			<h4 class="widget__title">Bài viết liên quan</h4>
+			<h4 class="widget__title"><?php echo esc_html( vl_t( 'Bài viết liên quan' ) ); ?></h4>
 			<ul class="related-list">
-				<?php foreach ( $related as $r ) : ?><li><a href="<?php echo esc_url( get_permalink( $r ) ); ?>"><?php echo esc_html( get_the_title( $r ) ); ?></a><time><?php echo esc_html( get_the_date( 'd/m/Y', $r ) ); ?></time></li><?php endforeach; ?>
+				<?php foreach ( $related as $r ) : ?><li><a href="<?php echo esc_url( get_permalink( $r ) ); ?>"><?php echo esc_html( get_the_title( $r ) ); ?></a><time><?php echo esc_html( get_the_date( vl_date_format(), $r ) ); ?></time></li><?php endforeach; ?>
 			</ul>
-			<a class="btn btn--gold" href="<?php echo esc_url( vl_news_url() ); ?>">Xem thêm bài viết</a>
+			<a class="btn btn--gold" href="<?php echo esc_url( vl_news_url() ); ?>"><?php echo esc_html( vl_t( 'Xem thêm bài viết' ) ); ?></a>
 		</div>
 		<?php endif; ?>
 	</aside>

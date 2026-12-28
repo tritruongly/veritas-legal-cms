@@ -67,6 +67,13 @@ function vlhs_box_info( $post ) {
 	vlhs_input( $case, 'receipt', 'text', 'maxlength="100"' );
 	vlhs_input( $case, 'submitted', 'date' );
 	vlhs_input( $case, 'due', 'date' );
+	if ( vlhs_languages() ) {
+		printf( '<label class="vlhs-field"><span>%s (dùng cho tin nhắn gửi khách)</span><select name="vlhs[lang]">', esc_html( VLHS_FIELDS['lang'] ) );
+		foreach ( vlhs_languages() as $slug => $name ) {
+			printf( '<option value="%s"%s>%s</option>', esc_attr( $slug ), selected( $case['lang'] ?: 'vi', $slug, false ), esc_html( $name ) );
+		}
+		echo '</select></label><span></span>';
+	}
 	foreach ( array( 'docs_have', 'docs_missing' ) as $key ) {
 		printf( '<label class="vlhs-field"><span>%s (mỗi dòng một loại, khách xem được)</span><textarea name="vlhs[%s]" rows="4">%s</textarea></label>', esc_html( VLHS_FIELDS[ $key ] ), esc_attr( $key ), esc_textarea( $case[ $key ] ) );
 	}
@@ -117,14 +124,16 @@ function vlhs_box_client( $post ) {
 		return;
 	}
 	$log     = vlhs_log( $post->ID );
-	$message = "Veritas Legal xin thông báo hồ sơ {$case['code']} ({$case['service']}).\nTrạng thái: " . vlhs_status_label( $case ) . '.';
+	$lang    = $case['lang'];
+	$message = sprintf( vlhs_t( 'Veritas Legal xin thông báo hồ sơ %1$s (%2$s).', $lang ), $case['code'], $case['service'] )
+		. "\n" . sprintf( vlhs_t( 'Trạng thái: %s.', $lang ), vlhs_status_label( $case, $lang ) );
 	if ( $log && $log[0]['public'] ) {
 		$message .= "\n" . $log[0]['public'];
 	}
 	if ( vlhs_is_open( $case ) && $case['due'] ) {
-		$message .= "\nNgày hẹn trả kết quả: " . vlhs_date( $case['due'] ) . '.';
+		$message .= "\n" . sprintf( vlhs_t( 'Ngày hẹn trả kết quả: %s.', $lang ), vlhs_date( $case['due'], $lang ) );
 	}
-	$message .= "\nTra cứu bằng mã hồ sơ và số điện thoại tại: " . vlhs_portal_url();
+	$message .= "\n" . sprintf( vlhs_t( 'Tra cứu bằng mã hồ sơ và số điện thoại tại: %s', $lang ), vlhs_portal_url( $lang ) );
 
 	printf( '<textarea id="vlhs-message" rows="7" readonly>%s</textarea>', esc_textarea( $message ) );
 	printf( '<p><button type="button" class="button" data-vlhs-copy="vlhs-message">Sao chép tin nhắn</button> <a class="button" target="_blank" rel="noopener" href="%s">Mở Zalo khách</a></p>', esc_url( 'https://zalo.me/' . $case['phone'] ) );
@@ -161,6 +170,7 @@ add_action( 'save_post_vl_case', function ( $id ) {
 		$value = match ( $key ) {
 			'phone'                     => vlhs_phone( $value ),
 			'email'                     => sanitize_email( $value ),
+			'lang'                      => isset( vlhs_languages()[ $value ] ) ? $value : '',
 			'mode'                      => isset( vlhs_modes()[ $value ] ) ? $value : 'full',
 			'assignee'                  => user_can( (int) $value, VLHS_CAP ) ? (string) (int) $value : '',
 			'submitted', 'due'          => preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) ? $value : '',
@@ -222,7 +232,8 @@ add_action( 'wp_ajax_vlhs_account', function () {
 	foreach ( get_posts( array( 'post_type' => 'vl_case', 'post_status' => 'private', 'numberposts' => -1, 'fields' => 'ids', 'meta_key' => '_vlhs_phone', 'meta_value' => $case['phone'] ) ) as $case_id ) {
 		vlhs_sync( $case_id );
 	}
-	wp_send_json_success( "Tài khoản theo dõi hồ sơ tại Veritas Legal\nĐịa chỉ: " . vlhs_portal_url() . "\nTên đăng nhập: {$case['phone']}\nMật khẩu: $password\nBạn nên đổi mật khẩu sau khi đăng nhập." );
+	$template = "Tài khoản theo dõi hồ sơ tại Veritas Legal\nĐịa chỉ: %1\$s\nTên đăng nhập: %2\$s\nMật khẩu: %3\$s\nBạn nên đổi mật khẩu sau khi đăng nhập.";
+	wp_send_json_success( sprintf( vlhs_t( $template, $case['lang'] ), vlhs_portal_url( $case['lang'] ), $case['phone'], $password ) );
 } );
 
 /* ---------- Danh sách hồ sơ ---------- */
@@ -341,7 +352,7 @@ add_action( 'admin_post_vlhs_from_lead', function () {
 		if ( is_wp_error( $case ) ) {
 			wp_die( esc_html( $case->get_error_message() ) );
 		}
-		$data = array( 'name' => $line( 'Họ tên' ), 'phone' => vlhs_phone( $line( 'Điện thoại' ) ), 'email' => $line( 'Email' ), 'mode' => 'full', 'assignee' => (string) get_current_user_id() );
+		$data = array( 'name' => $line( 'Họ tên' ), 'phone' => vlhs_phone( $line( 'Điện thoại' ) ), 'email' => $line( 'Email' ), 'mode' => 'full', 'assignee' => (string) get_current_user_id(), 'lang' => (string) get_post_meta( $lead->ID, '_vl_lang', true ) );
 		foreach ( $data as $key => $value ) {
 			update_post_meta( $case, "_vlhs_$key", wp_slash( $value ) );
 		}

@@ -54,8 +54,12 @@ function vl_fields() {
 	);
 }
 
-function vl_opt( $key ) {
+function vl_opt_raw( $key ) {
 	return get_theme_mod( "vl_$key", vl_fields()[ $key ][1] );
+}
+
+function vl_opt( $key ) {
+	return in_array( $key, VL_TRANSLATED_OPTIONS, true ) ? vl_t( vl_opt_raw( $key ) ) : vl_opt_raw( $key );
 }
 
 function vl_tel( $number ) {
@@ -70,12 +74,16 @@ function vl_zalo_url() {
 /** Trang danh sách tin tức (Cài đặt > Đọc > Trang bài viết). */
 function vl_news_url() {
 	$page = (int) get_option( 'page_for_posts' );
-	return $page ? get_permalink( $page ) : home_url( '/' );
+	return $page ? get_permalink( $page ) : vl_home();
 }
 
 function vl_cta_url() {
 	$url = vl_opt( 'cta_url' );
-	return str_starts_with( $url, '/' ) ? home_url( $url ) : $url;
+	if ( ! str_starts_with( $url, '/' ) ) {
+		return $url;
+	}
+	$page = vl_page( trim( $url, '/' ) );
+	return $page ? get_permalink( $page ) : home_url( $url );
 }
 
 add_action( 'customize_register', function ( $wp_customize ) {
@@ -98,7 +106,10 @@ add_filter( 'user_contactmethods', function ( $methods ) {
 function vl_reading_time( $post = null ) {
 	$text  = trim( wp_strip_all_tags( get_post_field( 'post_content', $post ) ) );
 	$words = $text === '' ? 0 : count( preg_split( '/\s+/u', $text ) );
-	return max( 1, (int) ceil( $words / 220 ) ) . ' phút đọc';
+	if ( 'zh' === vl_lang() ) {
+		$words = mb_strlen( $text ) / 2; // Tiếng Trung không có dấu cách giữa các từ.
+	}
+	return sprintf( vl_t( '%d phút đọc' ), max( 1, (int) ceil( $words / 220 ) ) );
 }
 
 function vl_tag() {
@@ -198,7 +209,7 @@ add_action( 'wp_head', function () {
 	if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) ) {
 		return;
 	}
-	$desc = is_front_page() ? 'Veritas Legal đồng hành pháp lý cùng doanh nghiệp và cá nhân bằng sự minh bạch, tận tâm và chuyên nghiệp.' : ( is_singular() ? get_the_excerpt( get_queried_object_id() ) : vl_opt( 'news_lead' ) );
+	$desc = is_front_page() ? vl_t( 'Veritas Legal đồng hành pháp lý cùng doanh nghiệp và cá nhân bằng sự minh bạch, tận tâm và chuyên nghiệp.' ) : ( is_singular() ? get_the_excerpt( get_queried_object_id() ) : vl_opt( 'news_lead' ) );
 	printf( '<meta name="description" content="%s" />' . "\n", esc_attr( wp_strip_all_tags( $desc ) ) );
 	printf( '<meta property="og:title" content="%s" />' . "\n", esc_attr( wp_get_document_title() ) );
 	printf( '<meta property="og:description" content="%s" />' . "\n", esc_attr( wp_strip_all_tags( $desc ) ) );
@@ -214,4 +225,5 @@ remove_action( 'wp_print_styles', 'print_emoji_styles' );
 remove_action( 'wp_head', 'wp_generator' );
 add_filter( 'xmlrpc_enabled', '__return_false' );
 
+require __DIR__ . '/inc/i18n.php';
 require __DIR__ . '/inc/layout.php';

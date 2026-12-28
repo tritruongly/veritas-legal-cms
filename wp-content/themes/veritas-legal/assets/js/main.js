@@ -7,6 +7,11 @@ if (menuBtn && nav) {
   });
 }
 
+document.addEventListener('click', (event) => {
+  const lang = document.querySelector('.lang[open]');
+  if (lang && !lang.contains(event.target)) lang.open = false;
+});
+
 document.querySelectorAll('.chip').forEach((chip) => {
   chip.addEventListener('click', () => {
     document.querySelector('.chip.is-active')?.classList.remove('is-active');
