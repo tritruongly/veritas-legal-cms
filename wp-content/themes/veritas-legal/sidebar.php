@@ -4,6 +4,7 @@ $tags    = get_tags( array( 'orderby' => 'count', 'order' => 'DESC', 'number' =>
 $status  = sanitize_key( $_GET['dang-ky'] ?? '' );
 ?>
 <aside class="sidebar">
+	<?php get_template_part( 'template-parts/contact-box' ); ?>
 	<?php if ( $popular ) : ?>
 	<div class="widget">
 		<h4 class="widget__title">Đọc nhiều nhất</h4>

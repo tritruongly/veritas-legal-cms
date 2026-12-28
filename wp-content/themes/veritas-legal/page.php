@@ -1,17 +1,47 @@
 <?php
+/** Trang nội dung và trang chi tiết lĩnh vực: mỗi tiêu đề H2 thành một phần riêng. */
 get_header();
 the_post();
-$parent = wp_get_post_parent_id();
-?>
-<section class="page-head">
+$areas   = get_page_by_path( 'linh-vuc' );
+$is_area = $areas && wp_get_post_parent_id() === $areas->ID;
+
+get_template_part( 'template-parts/banner', null, array(
+	'actions' => true,
+	'icon'    => $is_area ? vl_area_icon( get_post_field( 'post_name' ) ) : null,
+) );
+
+foreach ( vl_sections( apply_filters( 'the_content', get_the_content() ) ) as $i => $part ) :
+	?>
+<section class="section part <?php echo $i % 2 ? 'section--tint' : ''; ?>">
+	<div class="container prose"><?php echo $part; // phpcs:ignore -- đã qua the_content. ?></div>
+</section>
+<?php endforeach; ?>
+
+<?php if ( $is_area ) : ?>
+<section class="section">
 	<div class="container">
-		<?php if ( $parent ) : ?><p class="breadcrumb"><a href="<?php echo esc_url( get_permalink( $parent ) ); ?>"><?php echo esc_html( get_the_title( $parent ) ); ?></a> <span>/</span> <?php the_title(); ?></p><?php endif; ?>
-		<h1><?php the_title(); ?></h1>
-		<div class="divider"><span>✦</span></div>
-		<?php if ( has_excerpt() ) : ?><p class="page-head__lead"><?php echo esc_html( get_the_excerpt() ); ?></p><?php endif; ?>
+		<div class="head"><h2>Lĩnh vực khác</h2></div>
+		<div class="areas areas--4">
+			<?php
+			foreach ( vl_areas() as $area ) {
+				if ( $area->ID !== get_the_ID() ) {
+					get_template_part( 'template-parts/area-card', null, array( 'area' => $area ) );
+				}
+			}
+			?>
+		</div>
 	</div>
 </section>
-<div class="container container--narrow">
-	<article class="prose prose--page"><?php the_content(); ?></article>
-</div>
+<?php endif; ?>
+
+<section class="section section--deep">
+	<div class="container ask">
+		<div>
+			<h2>Trao đổi với Veritas Legal</h2>
+			<p>Gọi điện, nhắn Zalo hoặc để lại thông tin. Bạn nên mô tả ngắn gọn vấn đề và chuẩn bị sẵn giấy tờ liên quan.</p>
+			<?php get_template_part( 'template-parts/contact-info' ); ?>
+		</div>
+		<?php get_template_part( 'template-parts/lead-form' ); ?>
+	</div>
+</section>
 <?php get_footer(); ?>
