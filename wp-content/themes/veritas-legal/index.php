@@ -2,7 +2,9 @@
 /** Danh sách tin: trang tin tức, chuyên mục, thẻ, tác giả, tìm kiếm. */
 get_header();
 
-$is_front = is_home() && ! is_paged();
+$is_front  = is_home() && ! is_paged();
+$published = (int) ( new WP_Query( array( 'post_type' => 'post', 'posts_per_page' => 1, 'fields' => 'ids' ) ) )->found_posts;
+$show_filters = $published > 0 || is_search() || is_category() || is_tag();
 if ( is_search() ) {
 	$heading = sprintf( vl_t( 'Kết quả cho “%s”' ), get_search_query( false ) );
 	$lead    = sprintf( vl_t( '%d bài viết phù hợp.' ), $wp_query->found_posts );
@@ -27,6 +29,7 @@ if ( is_search() ) {
 </section>
 
 <div class="container">
+	<?php if ( $show_filters ) : ?>
 	<div class="filters">
 		<nav class="chips" aria-label="<?php echo esc_attr( vl_t( 'Chuyên mục' ) ); ?>">
 			<a class="chip <?php echo is_home() ? 'is-active' : ''; ?>" href="<?php echo esc_url( vl_news_url() ); ?>"><?php echo esc_html( vl_t( 'Tất cả' ) ); ?></a>
@@ -36,6 +39,7 @@ if ( is_search() ) {
 		</nav>
 		<?php get_search_form(); ?>
 	</div>
+	<?php endif; ?>
 
 	<?php if ( $is_front && have_posts() ) : the_post(); ?>
 	<section class="featured">
@@ -72,8 +76,14 @@ if ( is_search() ) {
 				<div class="grid">
 					<?php while ( have_posts() ) { the_post(); get_template_part( 'template-parts/card' ); } ?>
 				</div>
-			<?php elseif ( ! $is_front || ! $wp_query->post_count ) : ?>
-				<p class="empty"><?php echo esc_html( vl_t( 'Chưa có bài viết phù hợp. Hãy thử từ khóa hoặc chuyên mục khác.' ) ); ?></p>
+			<?php elseif ( is_search() ) : ?>
+				<p class="empty"><?php echo esc_html( vl_t( 'Không tìm thấy bài viết phù hợp. Bạn thử từ khóa khác.' ) ); ?></p>
+			<?php elseif ( ! $published ) : ?>
+				<p class="empty"><?php echo esc_html( vl_t( 'Hiện chưa có bài viết. Bạn có thể xem câu hỏi thường gặp theo từng lĩnh vực.' ) ); ?>
+					<?php $areas = vl_page( 'linh-vuc' ); if ( $areas ) : ?><a href="<?php echo esc_url( get_permalink( $areas ) ); ?>"><?php echo esc_html( vl_t( 'Xem lĩnh vực hành nghề' ) ); ?></a><?php endif; ?>
+				</p>
+			<?php else : ?>
+				<p class="empty"><?php echo esc_html( vl_t( 'Chuyên mục này chưa có bài viết.' ) ); ?></p>
 			<?php endif; ?>
 			<?php $links = paginate_links( array( 'prev_text' => '‹', 'next_text' => '›' ) ); ?>
 			<?php if ( $links ) : ?><nav class="pagination" aria-label="<?php echo esc_attr( vl_t( 'Phân trang' ) ); ?>"><?php echo wp_kses_post( $links ); ?></nav><?php endif; ?>

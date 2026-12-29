@@ -5,7 +5,7 @@
 				<h2><?php echo esc_html( vl_t( 'Bạn cần tư vấn pháp lý?' ) ); ?></h2>
 				<p><?php echo esc_html( vl_t( 'Mô tả ngắn gọn vấn đề, Veritas Legal sẽ liên hệ lại với bạn.' ) ); ?></p>
 			</div>
-			<a href="<?php echo esc_url( vl_cta_url() ); ?>" class="btn btn--gold"><?php echo esc_html( vl_t( 'Gửi yêu cầu tư vấn' ) ); ?></a>
+			<a href="<?php echo esc_url( is_front_page() ? '#tu-van' : vl_cta_url() ); ?>" class="btn btn--gold"><?php echo esc_html( vl_t( 'Gửi yêu cầu tư vấn' ) ); ?></a>
 		</div>
 	</section>
 	<?php endif; ?>
@@ -14,7 +14,7 @@
 <footer class="footer">
 	<div class="container footer__grid">
 		<div class="footer__brand">
-			<img class="footer__logo" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/logo-navy.png' ); ?>" width="385" height="109" alt="<?php bloginfo( 'name' ); ?>" loading="lazy" />
+			<img class="footer__logo" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/logo-navy.png' ); ?>" width="1059" height="1048" alt="<?php bloginfo( 'name' ); ?>" loading="lazy" />
 			<p><?php echo esc_html( vl_t( 'Veritas – trong tiếng Latin nghĩa là “Sự thật”. Chúng tôi đồng hành pháp lý cùng doanh nghiệp và cá nhân bằng sự minh bạch, tận tâm và chuyên nghiệp.' ) ); ?></p>
 		</div>
 		<div>
@@ -37,7 +37,7 @@
 	<div class="container footer__bottom">© <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?>. <?php echo esc_html( vl_t( 'Bảo lưu mọi quyền.' ) ); ?></div>
 </footer>
 <div class="quick-contact">
-	<?php if ( vl_opt( 'hotline' ) ) : ?><a class="quick-contact__call" href="<?php echo esc_attr( vl_tel( vl_opt( 'hotline' ) ) ); ?>" aria-label="<?php echo esc_attr( sprintf( vl_t( 'Gọi %s' ), vl_opt( 'hotline' ) ) ); ?>"><?php echo vl_icon( 'phone' ); // phpcs:ignore ?></a><?php endif; ?>
+	<?php if ( vl_opt( 'hotline' ) ) : ?><a class="quick-contact__call" href="<?php echo esc_attr( vl_tel( vl_opt( 'hotline' ) ) ); ?>" aria-label="<?php echo esc_attr( sprintf( vl_t( 'Gọi %s' ), vl_phone( vl_opt( 'hotline' ) ) ) ); ?>"><?php echo vl_icon( 'phone' ); // phpcs:ignore ?></a><?php endif; ?>
 	<?php if ( vl_zalo_url() ) : ?><a class="quick-contact__zalo" href="<?php echo esc_url( vl_zalo_url() ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( vl_t( 'Nhắn Zalo' ) ); ?>">Zalo</a><?php endif; ?>
 </div>
 <?php wp_footer(); ?>

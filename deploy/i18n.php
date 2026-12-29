@@ -87,7 +87,8 @@ $steps = fn( $rows ) => "<!-- wp:columns {\"className\":\"steps-wp\"} -->\n<div 
 $t = array(
 	'en' => array(
 		'heads' => array( 'What we can help with', 'How we work', 'Documents to prepare', 'Frequently asked questions' ),
-		'steps' => array( array( 'Intake', 'We listen to your concerns and review the documents you have.' ), array( 'Proposal', 'We discuss the options, risks, scope of work and fees.' ), array( 'Execution', 'We carry out the agreed work and keep you updated.' ) ),
+		'steps' => array( array( 'Intake', 'We record your needs and initial documents.' ), array( 'Assessment', 'We review the matter, the conditions and the risks.' ), array( 'Proposal', 'We agree on the approach, scope and fees.' ), array( 'Execution', 'We carry out the work and update progress until it is complete.' ) ),
+		'fee'   => 'Fees are confirmed before work begins. If the initial assessment has a fee, Veritas will confirm it separately before the assessment.',
 		'note'  => 'This information is for general reference only and does not replace advice on a specific matter.',
 		'pages' => array(
 			'trang-chu'  => array( 'home', 'Home', '' ),
@@ -129,7 +130,8 @@ $t = array(
 	),
 	'zh' => array(
 		'heads' => array( '服务范围', '工作流程', '建议准备的材料', '常见问题' ),
-		'steps' => array( array( '受理', '倾听您的问题并审阅现有材料。' ), array( '方案', '沟通可行方案、风险、工作范围和费用。' ), array( '执行', '按照约定开展工作并更新进度。' ) ),
+		'steps' => array( array( '受理', '记录您的需求与初步材料。' ), array( '评估', '审查问题、条件与风险。' ), array( '方案', '确定方案、范围与费用。' ), array( '执行', '开展工作并更新进度，直至完成。' ) ),
+		'fee'   => '费用在开展工作前告知。如初步评估需要收费，Veritas 会在评估前另行确认。',
 		'note'  => '以上信息仅供一般参考，不能替代针对具体案件的咨询意见。',
 		'pages' => array(
 			'trang-chu'  => array( 'shouye', '首页', '' ),
@@ -215,7 +217,7 @@ foreach ( $t as $lang => $d ) {
 			$content = '<!-- wp:shortcode -->[veritas_ho_so]<!-- /wp:shortcode -->';
 		} elseif ( 'gioi-thieu' === $slug ) {
 			$a       = $d['about'];
-			$content = implode( "\n\n", array( $h( $a[0] ), $p( $a[1][0] ), $p( $a[1][1] ), $h( $a[2] ), $list( $a[3] ), $h( $d['heads'][1] ), $steps( $d['steps'] ) ) );
+			$content = implode( "\n\n", array( $h( $a[0] ), $p( $a[1][0] ), $p( $a[1][1] ), $h( $a[2] ), $list( $a[3] ), $h( $d['heads'][1] ), $steps( $d['steps'] ), $p( $d['fee'] ) ) );
 		}
 		$ids[ $slug ] = $translate( $slug, $lang, $page, $content );
 	}
@@ -223,7 +225,7 @@ foreach ( $t as $lang => $d ) {
 	foreach ( $d['areas'] as $slug => $a ) {
 		$area_ids[] = $translate( "linh-vuc/$slug", $lang, $a, implode( "\n\n", array(
 			$h( $d['heads'][0] ), $list( $a[3] ),
-			$h( $d['heads'][1] ), $steps( $d['steps'] ),
+			$h( $d['heads'][1] ), $steps( $d['steps'] ), $p( $d['fee'] ),
 			$h( $d['heads'][2] ), $list( $a[4] ),
 			$h( $d['heads'][3] ), $faq( $a[5][0] ), $faq( $a[5][1] ),
 			$p( "<em>{$d['note']}</em>" ),

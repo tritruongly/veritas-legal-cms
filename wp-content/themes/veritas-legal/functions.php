@@ -63,7 +63,26 @@ function vl_opt( $key ) {
 }
 
 function vl_tel( $number ) {
-	return 'tel:' . preg_replace( '/[^\d+]/', '', $number );
+	$digits = preg_replace( '/\D/', '', $number );
+	if ( str_starts_with( $digits, '0' ) ) {
+		$digits = '84' . substr( $digits, 1 );
+	}
+	return 'tel:+' . $digits;
+}
+
+/** Số nội địa trên bản tiếng Việt; bản Anh và Trung dùng dạng +84. */
+function vl_phone( $number ) {
+	if ( 'vi' === vl_lang() ) {
+		return $number;
+	}
+	$digits = preg_replace( '/\D/', '', $number );
+	if ( str_starts_with( $digits, '0' ) ) {
+		$digits = '84' . substr( $digits, 1 );
+	}
+	if ( preg_match( '/^84(\d{3})(\d{3})(\d{3})$/', $digits, $m ) ) {
+		return "+84 {$m[1]} {$m[2]} {$m[3]}";
+	}
+	return $number;
 }
 
 function vl_zalo_url() {
@@ -203,13 +222,28 @@ function vl_handle_subscribe() {
 add_action( 'admin_post_vl_subscribe', 'vl_handle_subscribe' );
 add_action( 'admin_post_nopriv_vl_subscribe', 'vl_handle_subscribe' );
 
+add_filter( 'document_title_parts', function ( $parts ) {
+	if ( ! is_front_page() ) {
+		return $parts;
+	}
+	return array( 'title' => vl_t( 'Công ty Luật Veritas tại TP.HCM | Tư vấn pháp lý' ) );
+} );
+
+add_filter( 'pll_rel_hreflang_attributes', function ( $hreflangs ) {
+	if ( isset( $hreflangs['zh'] ) ) {
+		$hreflangs['zh-Hans'] = $hreflangs['zh'];
+		unset( $hreflangs['zh'] );
+	}
+	return $hreflangs;
+} );
+
 /* ---------- SEO cơ bản (tự tắt nếu cài Yoast / Rank Math) ---------- */
 
 add_action( 'wp_head', function () {
 	if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) ) {
 		return;
 	}
-	$desc = is_front_page() ? vl_t( 'Veritas Legal đồng hành pháp lý cùng doanh nghiệp và cá nhân bằng sự minh bạch, tận tâm và chuyên nghiệp.' ) : ( is_singular() ? get_the_excerpt( get_queried_object_id() ) : vl_opt( 'news_lead' ) );
+	$desc = is_front_page() ? vl_t( 'Veritas trong tiếng Latin mang ý nghĩa “Sự thật”. Chúng tôi lấy sự chính trực làm nền tảng, sự tận tâm làm cam kết và tính chuyên nghiệp làm chuẩn mực trong mọi giải pháp pháp lý.' ) : ( is_singular() ? get_the_excerpt( get_queried_object_id() ) : vl_opt( 'news_lead' ) );
 	printf( '<meta name="description" content="%s" />' . "\n", esc_attr( wp_strip_all_tags( $desc ) ) );
 	printf( '<meta property="og:title" content="%s" />' . "\n", esc_attr( wp_get_document_title() ) );
 	printf( '<meta property="og:description" content="%s" />' . "\n", esc_attr( wp_strip_all_tags( $desc ) ) );

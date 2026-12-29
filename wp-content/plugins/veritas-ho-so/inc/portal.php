@@ -249,11 +249,12 @@ add_shortcode( 'veritas_ho_so', function () {
 	$out .= '<div class="hs-forms"><div class="hs-box"><h2>' . esc_html( vlhs_t( 'Tra cứu nhanh' ) ) . '</h2><p>' . esc_html( vlhs_t( 'Nhập mã hồ sơ nhân viên đã gửi cho bạn qua Zalo.' ) ) . '</p>' . vlhs_form_open( 'lookup' )
 		. '<label>' . esc_html( vlhs_t( 'Mã hồ sơ' ) ) . '<input type="text" name="code" required maxlength="40" placeholder="VT-2612-0001-ABCDE" autocomplete="off" /></label>'
 		. '<label>' . esc_html( vlhs_t( 'Số điện thoại đã đăng ký' ) ) . '<input type="tel" name="phone" required maxlength="20" autocomplete="tel" /></label>'
-		. '<button class="btn btn--gold">' . esc_html( vlhs_t( 'Tra cứu' ) ) . '</button></form></div>';
+		. '<button class="btn btn--gold">' . esc_html( vlhs_t( 'Tra cứu' ) ) . '</button></form>'
+		. '<p class="hs-help"><a href="' . esc_url( vlhs_contact_url() ) . '">' . esc_html( vlhs_t( 'Bạn chưa nhận được hoặc đã mất mã?' ) ) . '</a> ' . esc_html( vlhs_t( 'Liên hệ văn phòng để được hỗ trợ. Không cần gửi yêu cầu tư vấn mới.' ) ) . '</p></div>';
 	$out .= '<div class="hs-box"><h2>' . esc_html( vlhs_t( 'Đăng nhập' ) ) . '</h2><p>' . esc_html( vlhs_t( 'Xem tất cả hồ sơ của bạn. Tài khoản do Veritas Legal cấp.' ) ) . '</p>' . vlhs_form_open( 'login' )
 		. '<label>' . esc_html( vlhs_t( 'Số điện thoại' ) ) . '<input type="text" name="login" required maxlength="60" autocomplete="username" /></label>'
 		. '<label>' . esc_html( vlhs_t( 'Mật khẩu' ) ) . '<input type="password" name="password" required autocomplete="current-password" /></label>'
 		. '<label class="hs-check"><input type="checkbox" name="remember" value="1" /> ' . esc_html( vlhs_t( 'Ghi nhớ đăng nhập' ) ) . '</label>'
-		. '<button class="btn btn--gold">' . esc_html( vlhs_t( 'Đăng nhập' ) ) . '</button><small>' . esc_html( vlhs_t( 'Quên mật khẩu? Nhắn Zalo để nhân viên cấp lại.' ) ) . '</small></form></div></div>';
+		. '<button class="btn btn--gold">' . esc_html( vlhs_t( 'Đăng nhập' ) ) . '</button><p class="hs-help"><a href="' . esc_url( vlhs_contact_url() ) . '">' . esc_html( vlhs_t( 'Quên mật khẩu?' ) ) . '</a> ' . esc_html( vlhs_t( 'Nhân viên sẽ cấp lại mật khẩu. Bạn không cần gửi mật khẩu qua tin nhắn.' ) ) . '</p></form></div></div>';
 	return $out . '</div>';
 } );

@@ -198,6 +198,12 @@ function vlhs_portal_url( $lang = '' ) {
 	return $page ? get_permalink( $id ?: $page ) : home_url( '/' . VLHS_PAGE . '/' );
 }
 
+function vlhs_contact_url() {
+	$page = get_page_by_path( 'lien-he' );
+	$id   = $page && function_exists( 'pll_get_post' ) ? pll_get_post( $page->ID ) : 0;
+	return $page ? get_permalink( $id ?: $page ) : home_url( '/lien-he/' );
+}
+
 /* ---------- Kiểu dữ liệu, vai trò, trang ---------- */
 
 function vlhs_caps() {

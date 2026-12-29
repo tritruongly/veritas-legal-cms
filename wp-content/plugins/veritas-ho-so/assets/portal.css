@@ -9,7 +9,9 @@
 .hs-box > p { color: var(--ink-2); margin: 8px 0 20px; }
 .hs form { display: grid; gap: 16px; }
 .hs label { font-size: 14px; font-weight: 500; color: var(--ink); }
-.hs input:not([type=checkbox]) { width: 100%; margin-top: 6px; padding: 11px 14px; border: 1px solid #b9c0ca; border-radius: 4px; background: #fff; color: var(--ink); font: inherit; }
+.hs input:not([type=checkbox]) { width: 100%; margin-top: 6px; padding: 11px 14px; border: 1px solid #7a8797; border-radius: 4px; background: #fff; color: var(--ink); font: inherit; }
+.hs-help { margin-top: 14px; font-size: 14px; color: var(--ink-2); }
+.hs-help a { font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--gold); }
 .hs input::placeholder { color: #8a94a3; }
 .hs input:focus { outline: 2px solid var(--gold); }
 .hs .hs-check { display: flex; align-items: center; gap: 8px; font-weight: 400; }

@@ -19,22 +19,24 @@ $why   = array(
 	array( vl_t( 'Bảo mật' ), vl_t( 'Giữ kín thông tin và hồ sơ khách hàng.' ) ),
 );
 $steps = array(
-	array( vl_t( 'Tiếp nhận' ), vl_t( 'Lắng nghe vấn đề và xem xét hồ sơ bạn đang có.' ) ),
-	array( vl_t( 'Đánh giá' ), vl_t( 'Phân tích thuận lợi, rủi ro và các lựa chọn.' ) ),
-	array( vl_t( 'Đề xuất' ), vl_t( 'Thống nhất phương án, phạm vi công việc và chi phí.' ) ),
-	array( vl_t( 'Thực hiện' ), vl_t( 'Triển khai và cập nhật tiến độ cho đến khi hoàn tất.' ) ),
+	array( vl_t( 'Tiếp nhận' ), vl_t( 'Ghi nhận nhu cầu, hồ sơ ban đầu.' ) ),
+	array( vl_t( 'Đánh giá' ), vl_t( 'Xem xét vấn đề, điều kiện và rủi ro.' ) ),
+	array( vl_t( 'Đề xuất' ), vl_t( 'Thống nhất phương án, phạm vi và chi phí.' ) ),
+	array( vl_t( 'Thực hiện' ), vl_t( 'Triển khai, cập nhật tiến độ đến khi hoàn tất.' ) ),
 );
 ?>
 <section class="hero">
 	<div class="container hero__grid">
 		<div>
-			<span class="badge"><?php echo esc_html( vl_t( 'Đồng hành pháp lý cùng bạn' ) ); ?></span>
+			<span class="badge"><?php echo esc_html( vl_t( 'Vững Tâm, Vươn Tầm.' ) ); ?></span>
 			<h1><?php echo esc_html( vl_t( 'Công ty Luật Veritas' ) ); ?></h1>
-			<p class="hero__lead"><?php echo esc_html( vl_t( 'Veritas nghĩa là “Sự thật”. Chúng tôi giúp doanh nghiệp và cá nhân hiểu rõ quyền lợi, rủi ro và các lựa chọn trước khi quyết định.' ) ); ?></p>
+			<p class="hero__lead"><?php echo esc_html( vl_t( 'Veritas trong tiếng Latin mang ý nghĩa “Sự thật”. Chúng tôi lấy sự chính trực làm nền tảng, sự tận tâm làm cam kết và tính chuyên nghiệp làm chuẩn mực trong mọi giải pháp pháp lý.' ) ); ?></p>
 			<div class="actions">
-				<a class="btn btn--gold" href="<?php echo esc_attr( vl_tel( vl_opt( 'hotline' ) ) ); ?>"><?php echo vl_icon( 'phone' ) . esc_html( vl_opt( 'hotline' ) ); // phpcs:ignore ?></a>
+				<a class="btn btn--gold" href="#tu-van"><?php echo esc_html( vl_t( 'Gửi yêu cầu tư vấn' ) ); ?></a>
+				<a class="text-link" href="<?php echo esc_attr( vl_tel( vl_opt( 'hotline' ) ) ); ?>"><?php echo esc_html( vl_phone( vl_opt( 'hotline' ) ) ); ?></a>
 				<?php if ( vl_zalo_url() ) : ?><a class="text-link" href="<?php echo esc_url( vl_zalo_url() ); ?>" target="_blank" rel="noopener"><?php echo esc_html( vl_t( 'Tư vấn Zalo' ) ); ?></a><?php endif; ?>
 			</div>
+			<p class="hero__note"><?php echo esc_html( vl_t( 'Bạn chỉ cần mô tả ngắn nhu cầu. Vui lòng chưa gửi số giấy tờ, thông tin tài khoản hoặc hồ sơ mật.' ) ); ?></p>
 		</div>
 		<div class="hero__art">
 			<?php if ( has_post_thumbnail() ) : the_post_thumbnail( 'full', array( 'loading' => 'eager' ) ); else : ?>
@@ -49,7 +51,7 @@ $steps = array(
 	<div class="container split">
 		<div>
 			<div class="head head--left"><h2><?php echo esc_html( vl_t( 'Lĩnh vực hành nghề' ) ); ?></h2><p><?php echo esc_html( vl_t( 'Chọn lĩnh vực gần nhất với vấn đề của bạn để xem phạm vi hỗ trợ và hồ sơ cần chuẩn bị.' ) ); ?></p></div>
-			<div class="actions"><a class="btn btn--light" href="<?php echo esc_url( vl_cta_url() ); ?>"><?php echo esc_html( vl_t( 'Gửi yêu cầu tư vấn' ) ); ?></a></div>
+			<div class="actions"><a class="btn btn--light" href="#tu-van"><?php echo esc_html( vl_t( 'Gửi yêu cầu tư vấn' ) ); ?></a></div>
 		</div>
 		<div class="rows">
 			<?php foreach ( $areas as $area ) : ?>
@@ -60,10 +62,27 @@ $steps = array(
 				<span class="row__go" aria-hidden="true">→</span>
 			</a>
 			<?php endforeach; ?>
+			<a class="row row--ask" href="#tu-van" data-lead-unsure>
+				<?php echo vl_icon( 'chat' ); // phpcs:ignore ?>
+				<h3><?php echo esc_html( vl_t( 'Chưa rõ lĩnh vực?' ) ); ?></h3>
+				<p><?php echo esc_html( vl_t( 'Bạn muốn Veritas hỗ trợ việc gì?' ) ); ?></p>
+				<span class="row__go" aria-hidden="true">→</span>
+			</a>
 		</div>
 	</div>
 </section>
 <?php endif; ?>
+
+<section class="section section--tint" id="gui-yeu-cau">
+	<div class="container ask">
+		<div>
+			<h2><?php echo esc_html( vl_t( 'Bạn cần tư vấn pháp lý?' ) ); ?></h2>
+			<p><?php echo esc_html( vl_t( 'Mô tả ngắn gọn vấn đề, Veritas Legal sẽ liên hệ lại với bạn.' ) ); ?></p>
+			<?php get_template_part( 'template-parts/contact-info' ); ?>
+		</div>
+		<?php get_template_part( 'template-parts/lead-form' ); ?>
+	</div>
+</section>
 
 <section class="section section--tint">
 	<div class="container about">
@@ -89,6 +108,7 @@ $steps = array(
 		<ol class="process">
 			<?php foreach ( $steps as $s ) : ?><li><h3><?php echo esc_html( $s[0] ); ?></h3><p><?php echo esc_html( $s[1] ); ?></p></li><?php endforeach; ?>
 		</ol>
+		<p class="process__note"><?php echo esc_html( vl_t( 'Chi phí được báo trước khi thực hiện. Nếu bước đánh giá ban đầu có phí, Veritas sẽ xác nhận riêng trước khi đánh giá.' ) ); ?></p>
 	</div>
 </section>
 

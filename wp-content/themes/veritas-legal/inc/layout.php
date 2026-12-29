@@ -105,6 +105,26 @@ add_action( 'init', function () {
 	) );
 } );
 
+function vl_lead_draft() {
+	$token = sanitize_key( $_COOKIE['vl_lead_draft'] ?? '' );
+	$draft = $token ? get_transient( 'vl_lead_draft_' . $token ) : null;
+	return is_array( $draft ) ? $draft : array();
+}
+
+function vl_lead_store_draft( $draft ) {
+	$token = wp_generate_password( 20, false );
+	set_transient( 'vl_lead_draft_' . $token, $draft, 30 * MINUTE_IN_SECONDS );
+	setcookie( 'vl_lead_draft', $token, time() + 30 * MINUTE_IN_SECONDS, COOKIEPATH ?: '/', COOKIE_DOMAIN, is_ssl(), true );
+}
+
+function vl_lead_clear_draft() {
+	$token = sanitize_key( $_COOKIE['vl_lead_draft'] ?? '' );
+	if ( $token ) {
+		delete_transient( 'vl_lead_draft_' . $token );
+	}
+	setcookie( 'vl_lead_draft', '', time() - HOUR_IN_SECONDS, COOKIEPATH ?: '/', COOKIE_DOMAIN, is_ssl(), true );
+}
+
 function vl_handle_lead() {
 	$post    = wp_unslash( $_POST );
 	$text    = fn( $key, $max ) => is_string( $post[ $key ] ?? null ) ? mb_substr( sanitize_textarea_field( $post[ $key ] ), 0, $max ) : '';
@@ -112,24 +132,66 @@ function vl_handle_lead() {
 	$phone   = preg_replace( '/[^\d+]/', '', $text( 'phone', 30 ) );
 	$email   = sanitize_email( $text( 'email', 150 ) );
 	$message = $text( 'message', 3000 );
+	$topic   = str_replace( "\n", ' ', $text( 'topic', 180 ) );
+	$token   = sanitize_key( $text( 'lead_token', 40 ) );
 	$key     = 'vl_lead_' . md5( $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] );
 	$sent    = (int) get_transient( $key );
+	$errors  = array();
 	$ok      = false;
+	$back    = remove_query_arg( 'tu-van', wp_get_referer() ?: home_url( '/' ) );
+	if ( function_exists( 'pll_switch_language' ) ) {
+		pll_switch_language( sanitize_key( $text( 'lang_code', 10 ) ) ?: 'vi' );
+	}
 
-	if ( wp_verify_nonce( $text( '_vllead', 50 ), 'vl_lead' ) && '' === $text( 'website', 50 ) && $sent < 5 && preg_match( '/^\+?\d{9,14}$/', $phone ) && '' !== $message ) {
+	if ( $token && get_transient( 'vl_lead_done_' . $token ) ) {
+		vl_lead_clear_draft();
+		wp_safe_redirect( add_query_arg( 'tu-van', 'ok', $back ) . '#tu-van' );
+		exit;
+	}
+
+	if ( ! wp_verify_nonce( $text( '_vllead', 50 ), 'vl_lead' ) || '' !== $text( 'website', 50 ) || $sent >= 5 ) {
+		$errors['form'] = true;
+	}
+	if ( ! preg_match( '/^\+?\d{9,14}$/', $phone ) ) {
+		$errors['phone'] = vl_t( 'Nhập số điện thoại gồm 9 đến 14 chữ số.' );
+	}
+	if ( '' !== $text( 'email', 150 ) && ! is_email( $email ) ) {
+		$errors['email'] = vl_t( 'Email chưa đúng định dạng.' );
+	}
+	if ( '' === $message ) {
+		$errors['message'] = vl_t( 'Nhập nội dung cần tư vấn.' );
+	}
+
+	if ( ! $errors ) {
 		$lead = wp_insert_post( wp_slash( array(
 			'post_type'    => 'vl_lead',
 			'post_status'  => 'private',
 			'post_title'   => trim( "$phone $name" ),
-			'post_content' => "Họ tên: $name\nĐiện thoại: $phone\nEmail: $email\n\n$message",
-		) ) );
-		$ok   = (bool) $lead;
+			'post_content' => "Họ tên: $name\nĐiện thoại: $phone\nEmail: $email\nChủ đề: $topic\n\n$message",
+		) ), true );
+		$ok = $lead && ! is_wp_error( $lead );
 		if ( $ok ) {
 			update_post_meta( $lead, '_vl_lang', sanitize_key( $text( 'lang_code', 10 ) ) );
+			set_transient( $key, $sent + 1, 10 * MINUTE_IN_SECONDS );
+			if ( $token ) {
+				set_transient( 'vl_lead_done_' . $token, 1, 30 * MINUTE_IN_SECONDS );
+			}
+			vl_lead_clear_draft();
+		} else {
+			$errors['form'] = true;
 		}
-		set_transient( $key, $sent + 1, 10 * MINUTE_IN_SECONDS );
 	}
-	$back = remove_query_arg( 'tu-van', wp_get_referer() ?: home_url( '/' ) );
+
+	if ( ! $ok ) {
+		vl_lead_store_draft( array(
+			'name'    => $name,
+			'phone'   => $text( 'phone', 30 ),
+			'email'   => $text( 'email', 150 ),
+			'message' => $message,
+			'topic'   => $topic,
+			'errors'  => $errors,
+		) );
+	}
 	wp_safe_redirect( add_query_arg( 'tu-van', $ok ? 'ok' : 'loi', $back ) . '#tu-van' );
 	exit;
 }

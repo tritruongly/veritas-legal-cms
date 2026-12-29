@@ -97,6 +97,7 @@ run_wp plugin is-installed polylang || run_wp plugin install polylang --version=
 run_wp plugin is-active polylang || run_wp plugin activate polylang
 run_wp eval-file "$SRC/deploy/i18n.php" languages --user=veritas_admin
 run_wp eval-file "$SRC/deploy/i18n.php" content --user=veritas_admin
+run_wp eval-file "$SRC/deploy/process-4.php" --user=veritas_admin
 run_wp rewrite flush
 
 echo "== Nginx"

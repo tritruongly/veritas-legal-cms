@@ -27,10 +27,11 @@ $list  = fn( $items ) => "<!-- wp:list -->\n<ul class=\"wp-block-list\">" . impl
 $faq   = fn( $q, $a ) => "<!-- wp:details -->\n<details class=\"wp-block-details\"><summary>$q</summary>" . $p( $a ) . "</details>\n<!-- /wp:details -->";
 $step  = fn( $t, $d ) => "<!-- wp:column -->\n<div class=\"wp-block-column\">" . $p( "<strong>$t</strong>" ) . "\n\n" . $p( $d ) . "</div>\n<!-- /wp:column -->";
 $steps = "<!-- wp:columns {\"className\":\"steps-wp\"} -->\n<div class=\"wp-block-columns steps-wp\">"
-	. $step( 'Tiếp nhận', 'Lắng nghe vấn đề và xem xét hồ sơ bạn đang có.' )
-	. $step( 'Đề xuất', 'Trao đổi phương án, rủi ro, phạm vi công việc và chi phí.' )
-	. $step( 'Thực hiện', 'Triển khai theo thỏa thuận và cập nhật tiến độ.' )
-	. "</div>\n<!-- /wp:columns -->";
+	. $step( 'Tiếp nhận', 'Ghi nhận nhu cầu, hồ sơ ban đầu.' )
+	. $step( 'Đánh giá', 'Xem xét vấn đề, điều kiện và rủi ro.' )
+	. $step( 'Đề xuất', 'Thống nhất phương án, phạm vi và chi phí.' )
+	. $step( 'Thực hiện', 'Triển khai, cập nhật tiến độ đến khi hoàn tất.' )
+	. "</div>\n<!-- /wp:columns -->\n\n<!-- wp:paragraph -->\n<p>Chi phí được báo trước khi thực hiện. Nếu bước đánh giá ban đầu có phí, Veritas sẽ xác nhận riêng trước khi đánh giá.</p>\n<!-- /wp:paragraph -->";
 
 $upsert = function ( $slug, $title, $excerpt, $content, $parent = 0, $order = 0 ) {
 	$path = $parent ? get_page_uri( $parent ) . '/' . $slug : $slug;

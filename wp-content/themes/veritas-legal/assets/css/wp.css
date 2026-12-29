@@ -36,7 +36,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 }
 .prose .callout-wp p { font-size: 15px; margin: 0; }
 
-.prose .steps-wp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.prose .steps-wp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .prose .steps-wp .wp-block-column { padding: 22px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--gold); counter-increment: step; }
 .prose .steps-wp { counter-reset: step; }
 .prose .steps-wp .wp-block-column::before {
@@ -57,6 +57,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 
 @media (max-width: 782px) { .admin-bar .header { top: 46px; } }
 @media (max-width: 600px) { .admin-bar .header { top: 0; } }
+@media (max-width: 1100px) {
+  .prose .steps-wp { grid-template-columns: 1fr 1fr; }
+}
 @media (max-width: 720px) {
   .byline .meta span:first-child:not(.meta__job) { display: inline; }
   .byline .meta .meta__job { display: none; }

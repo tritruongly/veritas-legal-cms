@@ -12,14 +12,14 @@
 	<div class="container header__inner">
 		<button class="header__menu" aria-label="<?php echo esc_attr( vl_t( 'Mở menu' ) ); ?>" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
 		<a href="<?php echo esc_url( vl_home() ); ?>" class="header__logo">
-			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/logo-light.png' ); ?>" width="385" height="109" alt="<?php bloginfo( 'name' ); ?>" />
+			<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/logo-header.png' ); ?>" width="2866" height="744" alt="<?php bloginfo( 'name' ); ?>" />
 		</a>
 		<nav class="nav" id="nav" aria-label="<?php echo esc_attr( vl_t( 'Menu chính' ) ); ?>">
 			<?php wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'menu_class' => 'nav__list', 'depth' => 2, 'fallback_cb' => false ) ); ?>
 		</nav>
 		<?php vl_lang_switcher(); ?>
 		<?php if ( vl_opt( 'hotline' ) ) : ?>
-		<a href="<?php echo esc_attr( vl_tel( vl_opt( 'hotline' ) ) ); ?>" class="header__cta"><?php echo vl_icon( 'phone' ) . esc_html( vl_opt( 'hotline' ) ); // phpcs:ignore ?></a>
+		<a href="<?php echo esc_attr( vl_tel( vl_opt( 'hotline' ) ) ); ?>" class="header__cta"><?php echo vl_icon( 'phone' ) . esc_html( vl_phone( vl_opt( 'hotline' ) ) ); // phpcs:ignore ?></a>
 		<?php endif; ?>
 	</div>
 </header>
