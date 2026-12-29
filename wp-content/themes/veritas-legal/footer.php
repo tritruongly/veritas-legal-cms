@@ -14,7 +14,7 @@
 <footer class="footer">
 	<div class="container footer__grid">
 		<div class="footer__brand">
-			<img class="footer__logo" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/logo-navy.png' ); ?>" width="1059" height="1048" alt="<?php bloginfo( 'name' ); ?>" loading="lazy" />
+			<img class="footer__logo" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/logo-navy.png?v=' . filemtime( get_template_directory() . '/assets/img/logo-navy.png' ) ); ?>" width="1059" height="1048" alt="<?php bloginfo( 'name' ); ?>" loading="lazy" />
 			<p><?php echo esc_html( vl_t( 'Veritas – trong tiếng Latin nghĩa là “Sự thật”. Chúng tôi đồng hành pháp lý cùng doanh nghiệp và cá nhân bằng sự minh bạch, tận tâm và chuyên nghiệp.' ) ); ?></p>
 		</div>
 		<div>
