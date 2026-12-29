@@ -33,11 +33,12 @@ function vl_areas() {
 
 function vl_area_icon( $slug ) {
 	$map = array(
-		'doanh-nghiep'         => 'briefcase',
-		'dat-dai-bat-dong-san' => 'home',
-		'so-huu-tri-tue'       => 'bulb',
-		'lao-dong'             => 'users',
-		'thue'                 => 'receipt',
+		'doanh-nghiep'            => 'briefcase',
+		'hop-dong-tu-van-phap-ly' => 'receipt',
+		'giay-phep-thu-tuc'       => 'bulb',
+		'dat-dai-bat-dong-san'    => 'home',
+		'giai-quyet-tranh-chap'   => 'users',
+		'ho-tro-to-tung'          => 'scale',
 	);
 	return vl_icon( $map[ $slug ] ?? 'scale' );
 }

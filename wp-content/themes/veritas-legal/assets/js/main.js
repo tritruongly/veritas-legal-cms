@@ -101,6 +101,36 @@ if (leadForm) {
   });
 }
 
+const contactPanel = document.querySelector('[data-contact-panel]');
+if (contactPanel) {
+  const openBtn = contactPanel.querySelector('[data-contact-open]');
+  const panel = contactPanel.querySelector('#contact-channels');
+  const closeBtn = contactPanel.querySelector('[data-contact-close]');
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    openBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) closeBtn.focus();
+    else openBtn.focus();
+  };
+  openBtn.addEventListener('click', () => setOpen(panel.hidden));
+  closeBtn.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !panel.hidden) setOpen(false);
+  });
+  const syncKeyboard = () => {
+    const field = document.activeElement;
+    contactPanel.classList.toggle('is-compact', !!field && /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName));
+  };
+  document.addEventListener('focusin', syncKeyboard);
+  document.addEventListener('focusout', () => setTimeout(syncKeyboard, 0));
+  contactPanel.querySelectorAll('[data-contact-channel]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const body = new URLSearchParams({ action: 'vl_contact_count', channel: link.dataset.contactChannel, lang: document.documentElement.lang || '' });
+      navigator.sendBeacon?.('/wp-admin/admin-ajax.php', body);
+    });
+  });
+}
+
 const copyBtn = document.querySelector('[data-copy-link]');
 if (copyBtn) {
   copyBtn.addEventListener('click', () => {

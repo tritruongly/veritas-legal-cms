@@ -34,7 +34,16 @@ $topic  = $draft['topic'] ?? '';
 		<label><?php echo esc_html( vl_t( 'Số điện thoại *' ) ); ?><input type="tel" name="phone" required maxlength="20" autocomplete="tel" value="<?php echo $value( 'phone' ); // phpcs:ignore ?>" aria-describedby="lead-phone-error" <?php echo isset( $errors['phone'] ) ? 'aria-invalid="true"' : ''; ?> /><span class="lead__error" id="lead-phone-error"><?php echo esc_html( $errors['phone'] ?? '' ); ?></span></label>
 		<label class="lead__wide">Email<input type="email" name="email" maxlength="150" autocomplete="email" value="<?php echo $value( 'email' ); // phpcs:ignore ?>" aria-describedby="lead-email-error" <?php echo isset( $errors['email'] ) ? 'aria-invalid="true"' : ''; ?> /><span class="lead__error" id="lead-email-error"><?php echo esc_html( $errors['email'] ?? '' ); ?></span></label>
 		<label class="lead__wide"><?php echo esc_html( vl_t( 'Nội dung cần tư vấn *' ) ); ?><textarea name="message" rows="4" required maxlength="3000" placeholder="<?php echo esc_attr( vl_t( 'Tôi cần rà soát hợp đồng trước khi ký.' ) ); ?>" data-unsure="<?php echo esc_attr( vl_t( 'Bạn muốn Veritas hỗ trợ việc gì?' ) ); ?>" data-lead-message aria-describedby="lead-message-error" <?php echo isset( $errors['message'] ) ? 'aria-invalid="true"' : ''; ?>><?php echo esc_textarea( $draft['message'] ?? '' ); ?></textarea><span class="lead__error" id="lead-message-error"><?php echo esc_html( $errors['message'] ?? '' ); ?></span></label>
-		<p class="lead__hint lead__wide"><?php echo esc_html( vl_t( 'Bạn chỉ cần nêu vấn đề và thời hạn nếu có. Vui lòng chưa gửi số giấy tờ, thông tin tài khoản hoặc tài liệu mật.' ) ); ?> <a href="<?php echo esc_url( vl_cta_url() ); ?>"><?php echo esc_html( vl_t( 'Cần hỗ trợ thì liên hệ văn phòng.' ) ); ?></a></p>
+		<p class="lead__hint lead__wide"><?php echo esc_html( vl_t( 'Bạn chỉ cần nêu vấn đề và thời hạn nếu có. Vui lòng chưa gửi số giấy tờ, thông tin tài khoản hoặc tài liệu mật.' ) ); ?>
+			<?php
+			$privacy = get_option( 'vl_privacy_page', array() );
+			$privacy_id = is_array( $privacy ) ? (int) ( $privacy[ vl_lang() ] ?? 0 ) : 0;
+			if ( $privacy_id ) :
+				?>
+			<a href="<?php echo esc_url( get_permalink( $privacy_id ) ); ?>"><?php echo esc_html( vl_t( 'Cách sử dụng thông tin' ) ); ?></a>
+			<?php endif; ?>
+			<a href="<?php echo esc_url( vl_cta_url() ); ?>"><?php echo esc_html( vl_t( 'Cần hỗ trợ thì liên hệ văn phòng.' ) ); ?></a>
+		</p>
 		<button class="btn btn--gold lead__wide" data-lead-submit><?php echo esc_html( vl_t( 'Gửi yêu cầu' ) ); ?></button>
 	</form>
 	<?php endif; ?>

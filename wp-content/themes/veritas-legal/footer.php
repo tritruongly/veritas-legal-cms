@@ -36,9 +36,19 @@
 	</div>
 	<div class="container footer__bottom">© <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?>. <?php echo esc_html( vl_t( 'Bảo lưu mọi quyền.' ) ); ?></div>
 </footer>
-<div class="quick-contact">
-	<?php if ( vl_opt( 'hotline' ) ) : ?><a class="quick-contact__call" href="<?php echo esc_attr( vl_tel( vl_opt( 'hotline' ) ) ); ?>" aria-label="<?php echo esc_attr( sprintf( vl_t( 'Gọi %s' ), vl_phone( vl_opt( 'hotline' ) ) ) ); ?>"><?php echo vl_icon( 'phone' ); // phpcs:ignore ?></a><?php endif; ?>
-	<?php if ( vl_zalo_url() ) : ?><a class="quick-contact__zalo" href="<?php echo esc_url( vl_zalo_url() ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( vl_t( 'Nhắn Zalo' ) ); ?>">Zalo</a><?php endif; ?>
+<div class="quick-contact" data-contact-panel>
+	<button type="button" class="quick-contact__toggle" data-contact-open aria-expanded="false" aria-controls="contact-channels"><?php echo esc_html( vl_t( 'Liên hệ' ) ); ?></button>
+	<div class="quick-contact__panel" id="contact-channels" hidden>
+		<div class="quick-contact__head">
+			<strong><?php echo esc_html( vl_t( 'Liên hệ' ) ); ?></strong>
+			<button type="button" data-contact-close><?php echo esc_html( vl_t( 'Đóng' ) ); ?></button>
+		</div>
+		<?php if ( vl_opt( 'hotline' ) ) : ?><a href="<?php echo esc_attr( vl_tel( vl_opt( 'hotline' ) ) ); ?>" data-contact-channel="call"><?php echo esc_html( vl_t( 'Gọi điện' ) ); ?> · <?php echo esc_html( vl_phone( vl_opt( 'hotline' ) ) ); ?></a><?php endif; ?>
+		<?php if ( vl_zalo_url() ) : ?><a href="<?php echo esc_url( vl_zalo_url() ); ?>" target="_blank" rel="noopener" data-contact-channel="zalo"><?php echo esc_html( vl_t( 'Tư vấn Zalo' ) ); ?></a><?php endif; ?>
+		<?php if ( vl_opt( 'email' ) ) : ?><a href="mailto:<?php echo esc_attr( vl_opt( 'email' ) ); ?>" data-contact-channel="email"><?php echo esc_html( vl_t( 'Gửi email' ) ); ?></a><?php endif; ?>
+		<?php if ( vl_opt( 'hotline' ) ) : ?><button type="button" class="copy-btn" data-copy="<?php echo esc_attr( vl_phone( vl_opt( 'hotline' ) ) ); ?>" data-done="<?php echo esc_attr( vl_t( 'Đã sao chép' ) ); ?>"><?php echo esc_html( vl_t( 'Sao chép số điện thoại' ) ); ?></button><?php endif; ?>
+		<?php if ( vl_opt( 'email' ) ) : ?><button type="button" class="copy-btn" data-copy="<?php echo esc_attr( vl_opt( 'email' ) ); ?>" data-done="<?php echo esc_attr( vl_t( 'Đã sao chép' ) ); ?>"><?php echo esc_html( vl_t( 'Sao chép email' ) ); ?></button><?php endif; ?>
+	</div>
 </div>
 <?php wp_footer(); ?>
 </body>

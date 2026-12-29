@@ -223,11 +223,55 @@ add_action( 'admin_post_vl_subscribe', 'vl_handle_subscribe' );
 add_action( 'admin_post_nopriv_vl_subscribe', 'vl_handle_subscribe' );
 
 add_filter( 'document_title_parts', function ( $parts ) {
-	if ( ! is_front_page() ) {
-		return $parts;
+	if ( is_front_page() ) {
+		return array( 'title' => vl_t( 'Công ty Luật Veritas tại TP.HCM | Tư vấn pháp lý' ) );
 	}
-	return array( 'title' => vl_t( 'Công ty Luật Veritas tại TP.HCM | Tư vấn pháp lý' ) );
+	$seo = is_singular() ? get_post_meta( get_queried_object_id(), '_vl_seo_title', true ) : '';
+	return $seo ? array( 'title' => $seo ) : $parts;
 } );
+
+add_action( 'template_redirect', function () {
+	$path = wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ) ?: '';
+	$path = '/' . trim( $path, '/' ) . '/';
+	if ( '//' === $path ) {
+		$path = '/';
+	}
+	$map = get_option( 'vl_redirects', array() );
+	if ( ! isset( $map[ $path ] ) ) {
+		return;
+	}
+	if ( '410' === $map[ $path ] ) {
+		status_header( 410 );
+		nocache_headers();
+		include get_query_template( '404' );
+		exit;
+	}
+	wp_safe_redirect( home_url( $map[ $path ] ), 301 );
+	exit;
+}, 1 );
+
+add_filter( 'wp_robots', function ( $robots ) {
+	if ( is_search() || is_page( array( 'ho-so', 'track-your-file', 'anjian-chaxun' ) ) ) {
+		$robots['noindex']  = true;
+		$robots['nofollow'] = true;
+	}
+	return $robots;
+} );
+
+add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
+	if ( 'page' !== $post_type ) {
+		return $args;
+	}
+	$hide = array();
+	foreach ( array( 'ho-so', 'track-your-file', 'anjian-chaxun' ) as $slug ) {
+		$found = get_posts( array( 'post_type' => 'page', 'name' => $slug, 'post_status' => 'publish', 'lang' => '', 'numberposts' => 1 ) );
+		if ( $found ) {
+			$hide[] = $found[0]->ID;
+		}
+	}
+	$args['post__not_in'] = array_merge( $args['post__not_in'] ?? array(), $hide );
+	return $args;
+}, 10, 2 );
 
 add_filter( 'pll_rel_hreflang_attributes', function ( $hreflangs ) {
 	if ( isset( $hreflangs['zh'] ) ) {
@@ -244,6 +288,9 @@ add_action( 'wp_head', function () {
 		return;
 	}
 	$desc = is_front_page() ? vl_t( 'Veritas trong tiếng Latin mang ý nghĩa “Sự thật”. Chúng tôi lấy sự chính trực làm nền tảng, sự tận tâm làm cam kết và tính chuyên nghiệp làm chuẩn mực trong mọi giải pháp pháp lý.' ) : ( is_singular() ? get_the_excerpt( get_queried_object_id() ) : vl_opt( 'news_lead' ) );
+	if ( is_singular() && get_post_meta( get_queried_object_id(), '_vl_seo_title', true ) ) {
+		$desc = get_the_excerpt( get_queried_object_id() );
+	}
 	printf( '<meta name="description" content="%s" />' . "\n", esc_attr( wp_strip_all_tags( $desc ) ) );
 	printf( '<meta property="og:title" content="%s" />' . "\n", esc_attr( wp_get_document_title() ) );
 	printf( '<meta property="og:description" content="%s" />' . "\n", esc_attr( wp_strip_all_tags( $desc ) ) );
@@ -251,6 +298,21 @@ add_action( 'wp_head', function () {
 		printf( '<meta property="og:image" content="%s" />' . "\n", esc_url( get_the_post_thumbnail_url( null, 'vl-hero' ) ) );
 	}
 } );
+
+/* ---------- Đếm lượt bấm kênh liên hệ, không lưu thông tin cá nhân ---------- */
+
+function vl_count_contact() {
+	$channel = sanitize_key( $_POST['channel'] ?? '' );
+	if ( ! in_array( $channel, array( 'call', 'zalo', 'email' ), true ) ) {
+		wp_send_json_error( null, 400 );
+	}
+	$counts = get_option( 'vl_contact_counts', array() );
+	$counts[ $channel ] = (int) ( $counts[ $channel ] ?? 0 ) + 1;
+	update_option( 'vl_contact_counts', $counts, false );
+	wp_send_json_success();
+}
+add_action( 'wp_ajax_vl_contact_count', 'vl_count_contact' );
+add_action( 'wp_ajax_nopriv_vl_contact_count', 'vl_count_contact' );
 
 /* ---------- Giảm tải cho server nhỏ ---------- */
 
